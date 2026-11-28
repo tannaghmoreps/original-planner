@@ -3392,9 +3392,9 @@ function regroup(){try{
  const grid=m.querySelector(':scope > .grid');if(!grid)return;const cards=[...grid.children];if(cards.length<12)return;
  const info=cards.map(c=>{const x=(c.innerText||'').match(/Term\s*(\d)\s*·\s*Week\s*(\d+)/);return x?[+x[1],+x[2]]:null});
  if(info.filter(Boolean).length<cards.length*.9)return;
- const by=LBY();const searching=(m.querySelector('input[type=search],input[placeholder^="Search"]')||{}).value;
+ const by=S.subj=='wau'?LBY():'week';const searching=(m.querySelector('input[type=search],input[placeholder^="Search"]')||{}).value;
  const wrap=document.createElement('div');wrap.className='les-wrap';const cur=WEEK<=13?1:WEEK<=26?2:3;let jump='';const secs=[];
- const tog=`<span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:13px"><b style="color:#02381e">Group by:</b><button class="btn ${by=='topic'?'g':''}" onclick="lesBy('topic')">Topic</button><button class="btn ${by=='week'?'g':''}" onclick="lesBy('week')">Week</button></span>`;
+ const tog=S.subj!='wau'?'':`<span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:13px"><b style="color:#02381e">Group by:</b><button class="btn ${by=='topic'?'g':''}" onclick="lesBy('topic')">Topic</button><button class="btn ${by=='week'?'g':''}" onclick="lesBy('week')">Week</button></span>`;
  const cs=c=>{const[sc,bg]=strandColour(c);c.style.setProperty('--cs',sc);c.style.setProperty('--cb',bg)};
  if(by=='week'){
   const terms={};cards.forEach((c,i)=>{const [t,w]=info[i]||[0,0];((terms[t]=terms[t]||{})[w]=terms[t][w]||[]).push(c);cs(c)});
