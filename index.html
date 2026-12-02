@@ -425,7 +425,7 @@ html,body{background:#fff!important}
   <div class="hd-r">
    <button class="btn g" onclick="openHelp()">❓ Help</button><button class="btn g" id="cls" onclick="openGate()">☁ Connect</button>
    <div class="relative"><button class="btn g" onclick="event.stopPropagation();document.getElementById('tools').classList.toggle('hidden')">⚙ Tools ▾</button>
-    <div id="tools" class="hidden absolute right-0 mt-1 bg-white text-gray-800 rounded-lg shadow-lg border w-60 z-50 py-1"><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openLevels)">🎚 Year &amp; level settings</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openISEF)">📋 ISEF alignment</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openReport)">📝 Report comments</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openAssess)">✅ Assessments</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openBatch)">📦 Tick a whole term</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(dlWord)">⬇ Download Word (lessons shown)</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openHub)">👥 Staff hub &amp; backup</button></div></div></div>
+    <div id="tools" class="hidden absolute right-0 mt-1 bg-white text-gray-800 rounded-lg shadow-lg border w-60 z-50 py-1"><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="toggleDemo()">🎬 Demo mode (sample data) <span id="demoTag"></span></button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openLevels)">🎚 Year &amp; level settings</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openISEF)">📋 ISEF alignment</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openReport)">📝 Report comments</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openAssess)">✅ Assessments</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openBatch)">📦 Tick a whole term</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(dlWord)">⬇ Download Word (lessons shown)</button><button class="block w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm" onclick="tl(openHub)">👥 Staff hub &amp; backup</button></div></div></div>
  </div>
 </header>
 <section id="hero" class="noprint"></section>
@@ -1562,8 +1562,10 @@ ${L.map(l=>`<div onclick="openLesson('${l.id}')" class="cursor-pointer px-2 py-1
 ${as?`<div class="text-xs mt-1"><b>Assessment:</b> Week ${as.week}</div>`:''}</div></div>`});h+='</div>'}
 $('main').innerHTML=h}
 
-const ld=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.cloudSv)window.cloudSv(k,v)};
+const DEMO=(()=>{try{const q=new URLSearchParams(location.search);if(q.get('demo')==='0')sessionStorage.removeItem('p_demo');else if(q.has('demo'))sessionStorage.setItem('p_demo','1');return sessionStorage.getItem('p_demo')==='1'}catch(e){return false}})();window.__DEMO=DEMO;
+const DEMOKEYS=['p_ict_taught','p_ict_notes','p_ict_assessments','p_ict_eval','p_ict_order','p_ict_skip','p_ict_tier'];
+const ld=k=>{if(DEMO&&DEMOKEYS.indexOf(k)>=0)return{};try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const sv=(k,v)=>{if(DEMO)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.cloudSv)window.cloudSv(k,v)};
 const S={year:4,subj:"lit",mode:"plan",ov:"long",q:'',term:'0',view:'grid',strands:[],taught:ld('p_ict_taught'),notes:ld('p_ict_notes'),assess:(()=>{const a=ld('p_ict_assessments');return Array.isArray(a)?a:[]})()};
 const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
@@ -3465,6 +3467,24 @@ ${sec('Vocabulary',l.vocab.map(v=>`<span class="chip border-gray-300">${esc(v)}<
 ${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="openGemini('${id}')">✨ Alternatives with Gemini</button></div>
 <div class="hidden print:block mt-3 text-sm"><b>Notes:</b> ${esc(S.notes[id]||'')}</div>`)};
 })();
+/*DEMO_MODE*/(function(){
+window.toggleDemo=()=>{try{if(DEMO){sessionStorage.removeItem('p_demo');location.href=location.pathname}else{sessionStorage.setItem('p_demo','1');location.reload()}}catch(e){}};
+const tag=document.getElementById('demoTag');if(tag)tag.textContent=DEMO?'(on)':'(off)';
+if(!DEMO)return;
+/* Demo mode: sample data for every year group up to the end of Term 2. Everything stays in memory: nothing is saved to this device or the cloud. Term 3 is left blank. */
+const h=id=>{let x=0;for(let i=0;i<id.length;i++)x=(x*31+id.charCodeAt(i))>>>0;return x};
+const NOTES=['Good discussion. Revisit vocabulary at the start of the next lesson.','Most pupils secure. A small group need more practice with the key skill.','Extension task worked well for the faster group.','Ran short of time. Plenary moved to the next lesson.','Resources ready and pupils engaged. Repeat this approach.','Some pupils need a visual prompt. Added a word mat.','Pupils enjoyed working in pairs. Good use of subject words.'];
+const EVT=['Went well. Pupils used the key words accurately. Next time I will allow longer for independent practice.','Pupils were confident with the main idea. A few needed support with the recording, so I will provide a sentence starter.','Good engagement in the practical part. Child 4 and Child 11 said they wanted a harder challenge. Will add an extension.','Pace was right. The misconception about the key idea came up and was corrected in the plenary.','Some pupils found the vocabulary tricky. Will pre-teach the words next time.'];
+S.taught={};S.notes={};S.eval={};S.assess=[];
+LES.forEach(l=>{if(l.term>2)return;S.taught[l.id]=true;const r=h(l.id);
+ if(!l.assessmentWeek&&r%7==0)S.notes[l.id]=NOTES[r%NOTES.length];
+ if(!l.assessmentWeek&&r%5==0){const n=24+(r%5),red=r%4,amb=2+(r%4);S.eval[l.id]={t:EVT[r%EVT.length],g:String(n-red-amb),a:String(amb),r:String(red)}}});
+const LV=['Working Towards','Secure / Expected','Secure / Expected','Exceeding','Secure / Expected'];
+LES.forEach(l=>{if(l.term>2||!l.assessmentWeek||l.subj!='ict')return;for(let k=1;k<=6;k++){const r=h(l.id+k);S.assess.push({subj:l.subj,year:l.year,week:l.week,name:'Child '+(100+k*3+(r%3)),level:LV[r%LV.length],obs:r%2?'Completed the task independently.':'Needed one prompt, then finished.'})}});
+try{if(window.smpHas&&!smpHas()&&window.smpLoad)smpLoad()}catch(e){}
+const bar=document.createElement('div');bar.className='noprint';bar.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99;background:#ffd23f;color:#02381e;border:2px solid #02381e;border-radius:999px;padding:6px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 2px 10px #0004;display:flex;gap:10px;align-items:center';
+bar.innerHTML='🎬 DEMO MODE: sample data to the end of Term 2. Nothing is saved. <button style="background:#02381e;color:#fff;border-radius:999px;padding:3px 12px;font-weight:700" onclick="toggleDemo()">Exit demo</button>';document.body.appendChild(bar);
+})();
 S.mode='today';applyEdits();render();
 </script><div id="gate" style="display:none;position:fixed;inset:0;z-index:100;background:#02381e;overflow:auto;padding:16px"></div>
 <script type="module">
@@ -3498,6 +3518,6 @@ async function pushColl(n,cur,prev){try{for(const id in cur)if(JSON.stringify(cu
 window.cloudSv=(k,v)=>{if(!H)return;if(k=='p_ict_taught'||k=='p_ict_notes'||k=='p_ict_assessments'||k=='p_ict_order'||k=='p_ict_skip'||k=='p_ict_eval'||k=='p_ict_tier'){status('saving…');clearTimeout(tm);tm=setTimeout(pushClass,250)}else if(k=='p_ict_edits')pushColl('edits',S.edits,SYNC.edits);else if(k=='p_ict_res')pushColl('res',S.res,SYNC.res);else if(k=='p_ict_week')setDoc(doc(db,'schools',H,'settings','main'),{w:v.w,auto:v.auto!==false},{merge:true}).catch(()=>{});else if(k=='p_ict_awo')setDoc(doc(db,'schools',H,'settings','main'),{awo:JSON.stringify(v)},{merge:true}).catch(()=>{});else if(k=='p_ict_map')setDoc(doc(db,'schools',H,'settings','main'),{map:JSON.stringify(v)},{merge:true}).catch(()=>{})};
 window.addEventListener('pagehide',()=>{if(H){clearTimeout(tm);pushClass()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&H){clearTimeout(tm);pushClass()}});
 const sg=JSON.parse(localStorage.getItem('tn_gate')||'null');
-if(sg&&sg.h){signInAnonymously(auth).then(()=>start(sg.h,sg.cn,sg.yr)).catch(()=>window.openGate())}else window.openGate();
+if(window.__DEMO){/* demo mode: no sign-in, no cloud */}else if(sg&&sg.h){signInAnonymously(auth).then(()=>start(sg.h,sg.cn,sg.yr)).catch(()=>window.openGate())}else window.openGate();
 </script>
 </body></html>
