@@ -3581,4 +3581,150 @@ window.addEventListener('pagehide',()=>{if(H){clearTimeout(tm);pushClass()}});do
 const sg=JSON.parse(localStorage.getItem('tn_gate')||'null');
 if(window.__DEMO){/* demo mode: no sign-in, no cloud */}else if(sg&&sg.h){signInAnonymously(auth).then(()=>start(sg.h,sg.cn,sg.yr)).catch(()=>window.openGate())}else window.openGate();
 </script>
+<script>/*P1_PLAYPLAN*/
+(function(){
+var KEY='p_p1_plans',OKEY='p_p1_obs',COL={Literacy:'#d97706',Numeracy:'#2563eb',WAU:'#046a38',Arts:'#c026d3',PDMU:'#e11d48',PE:'#0891b2'};
+var AREAS=['Literacy','Numeracy','WAU','Arts','PDMU','PE'],AN={Arts:'The Arts'};
+var PRESETS=['Role play','Writing table','Small world','Construction','Sand','Water','Art and painting','Table-top','Book corner','Malleable (dough)','Mud kitchen','Outdoor building','Music and sound','ICT / iPad'];
+function rd(k){try{var v=ld(k);return v&&typeof v=='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
+var D=rd(KEY),O=rd(OKEY),ST={edit:false,flt:'All',grp:'A',sec:'ov'};
+function sample(){return{theme:'People Who Help Us: Health Care',date:'Week beginning Monday 16th November',q:'Who helps us when we are poorly, and how?',
+words:['nurse','doctor','ambulance','patient','bandage','hospital','x-ray','medicine','eight','triangle'],
+song:'Nativity songs · number rhymes to 8 · a story about a visit to the doctor',visit:'Interview a nurse about her job. Children agree the questions beforehand.',home:'Who helped you when you were poorly? Find eight things at home and count them.',
+areas:[
+{a:'Literacy',li:'Say, write and recognise the sounds e and v; blend and segment CVC words; read "and" and "said"; use finger spaces and full stops.',wilf:['I can say the sounds e and v','I can blend and read vet, van, hen','I can leave a finger space'],inp:'Daily phonics input, 15 mins: sound and action, blend 3 or 4 words.',pr:'Word building and prescriptions at the writing table; HFW snake; flashcards for "and" and "said"; dictated sentence.'},
+{a:'Numeracy',li:'Read and write 8; count and make sets of 8; sort by one criterion into a Venn diagram; recognise a triangle.',wilf:['I can count out 8 carefully','I can say how many more make 8','I can sort triangle / not triangle'],inp:'Carpet input, 10 to 12 mins: rhyme, tower of 8 cubes, trace 8 in the air.',pr:'Sets of 8 in small world and sand; pegboards; draw more to make 8; sort 2D shapes; Mathseeds as a choice.'},
+{a:'WAU',li:'Show curiosity about community roles; identify the job of a nurse and doctor; name parts of the body.',wilf:['I can say what a nurse does','I can name parts of my body'],inp:'Look at pictures of a nurse\'s equipment, 10 mins.',pr:'Hospital role play; write prescriptions; draw around a body outdoors.'},
+{a:'Arts',li:'Use thoughts and ideas as the basis for visual work; develop an awareness of an audience.',wilf:['I can paint a helper','I can sing so my audience can hear'],inp:'Short daily Nativity practice.',pr:'Paint a doctor, nurse and ambulance; x-ray pictures; narrators\' parts.'},
+{a:'PDMU',li:'Develop self-confidence; speak clearly in a clear, audible tone to an audience.',wilf:['I can speak so everyone can hear'],inp:'Nativity narrators\' lines.',pr:'Asking the nurse a question aloud.'},
+{a:'PE',li:'Move with control and co-ordination; show an awareness of personal and general space.',wilf:['I can move without touching anyone'],inp:'Healthy Kidz / Burns gymnastics, one session.',pr:'Carrying beds for the outdoor ward.'}],
+sched:[
+{t:'9:00',n:'Welcome',c:['Table-top choice · register · number rhyme','Table-top choice · register · number rhyme','Table-top choice · register · number rhyme','Table-top choice · register · number rhyme','Table-top choice · register · number rhyme']},
+{t:'9:15',n:'Phonics',c:['Sound e','Sound v','"and" and "said"','Blend CVC words','Dictated sentence']},
+{t:'9:30',n:'Teaching input',c:['Number 8: count out 8','WAU: a nurse\'s kit','Number 8: how many more?','Triangles and sorting','Story: a visit to the doctor']},
+{t:'9:50',n:'Play, indoor and outdoor',play:1,c:['Focus group A','Focus group B','Focus group C','Nurse interview','Catch-up and extend']},
+{t:'11:00',n:'Snack and story',c:['Story','Story','Story','Story','Story']},
+{t:'11:30',n:'PE, music, Nativity',c:['Nativity songs','PE: Healthy Kidz gymnastics','Nativity songs','Nativity: narrators','Music']},
+{t:'12:15',n:'Review',c:['Share one thing','Share one thing','Share one thing','Share one thing','What did we learn?']}],
+play:[
+{n:'Hospital role play',io:'in',ar:['WAU','Literacy'],enh:'Beds, bandages, prescription pads, phone for an ambulance',li:'Take on a role and use topic words. Write a mark, letter or word for a purpose.',adult:'Join as a patient and let the children direct.',qs:['What does the nurse need?','How will you know I am better?'],w:['nurse','doctor','patient','bandage'],look:'Takes a role and uses the words? Writes a mark, letter or word? Level of adult support.'},
+{n:'Writing table: prescriptions',io:'in',ar:['Literacy'],enh:'Prescription pads, clipboards, picture word cards (vet, van, hen, bed)',li:'Use sounds e and v; finger spaces; read and write "and" and "said".',adult:'Say the word slowly with the child; they write the sounds they hear.',qs:['What sound can you hear first?'],w:['prescription','medicine','write'],look:'Sound and symbol link, letter formation, pencil grip. Writes independently?'},
+{n:'Small world hospital',io:'in',ar:['Numeracy','WAU'],enh:'Hospital building, ambulances, figures, 8 beds, number line',li:'Count a set of 8; say how many more or fewer.',adult:'Comment before questioning.',qs:['How many beds are there?','How many more beds make 8?'],w:['eight','more','fewer','bed'],look:'One-to-one counting to 8. Uses "more" and "fewer".'},
+{n:'Construction',io:'in',ar:['Numeracy','PDMU'],enh:'Blocks and loose parts, design drawing, floor mat',li:'Recognise and name a triangle; use position words; work with a partner.',adult:'Model position words.',qs:['Where will the ambulance park?','Which shapes make the roof?'],w:['triangle','next to','behind','roof'],look:'Names or points to a triangle. Plans and shares.'},
+{n:'Sand and water',io:'in',ar:['WAU','Numeracy'],enh:'Gloves in water to wash away "germs", soap; sand moulds, 8 items',li:'Know why we wash our hands; count to 8; capacity words.',adult:'Ask why, then count together.',qs:['Why do we wash with soap?','How many are in the bowl?'],w:['wash','germs','full','empty'],look:'Explains hand-washing. Counts up to 8 independently.'},
+{n:'Art: paint and x-rays',io:'in',ar:['Arts','WAU'],enh:'Paint: doctor, nurse, ambulance. X-rays with black card and straws',li:'Use thoughts and ideas for visual work; name parts of the body.',adult:'Talk about what the child is making.',qs:['Which parts of the body can you see in an x-ray?'],w:['x-ray','bones','body'],look:'Names some body parts. Chooses colours and shapes for a purpose.'},
+{n:'Table-top',io:'in',ar:['Numeracy'],enh:'Body jigsaws; shape sorting trays',li:'Sort by one criterion; recognise a triangle.',adult:'Ask how they know.',qs:['Why does this go here?','How do you know it is a triangle?'],w:['triangle','sort','same','different'],look:'Sorts by one criterion and can say why.'},
+{n:'Hospital ward (outdoor)',io:'out',ar:['PDMU','PE','Numeracy'],enh:'Large loose parts, crates and cloth for beds, ward sign',li:'Work together to plan and build; carry safely; count 8 beds.',adult:'Let the children plan first.',qs:['How will you carry this safely?','Do we have 8 beds?'],w:['ward','bed','carry','together'],look:'Plans aloud, works with others, carries safely.'},
+{n:'Mud kitchen medicines',io:'out',ar:['WAU','PE'],enh:'Bottles, funnels, droppers, coloured water, wet-sand casts',li:'Fine-motor control; talk about capacity; explore materials.',adult:'Model squeezing the dropper.',qs:['Which bottle holds more?'],w:['medicine','drop','fill','pour'],look:'Control with droppers. Uses capacity words.'},
+{n:'Draw around a body',io:'out',ar:['WAU','Literacy'],enh:'Chalk or paper, body-word labels',li:'Name parts of the body; label using sounds.',adult:'Support with labels.',qs:['Where is the elbow?','How could we write the word?'],w:['head','arm','leg','knee'],look:'Names body parts; attempts to label.'}],
+diff:[{i:'Number 8',s:'Count 8 with touch-and-move; number line to 8',c:'Count out 8; say how many more make 8; write 8',e:'1 more or 1 less than 8; make 8 in two groups'},
+{i:'Sounds e, v and CVC words',s:'Match pictures to sounds with magnetic letters',c:'Blend and segment words; write a word',e:'Write a sentence with a finger space and full stop'},
+{i:'Sorting and triangles',s:'Sort real objects into hoops with an adult',c:'Sort 2D shapes by one criterion and say why',e:'Sort in a Venn diagram; say what shapes share'}],
+vis:'Now/next card, picture vocabulary cards, quiet space.',
+obs:[{f:'Counting and quantity',look:'Counts a set of up to 8 with one-to-one correspondence, in play and not only at the table. Says how many more or fewer.',then:'Secure: give quantities beyond 8 and ask them to record. Not yet: more touch-counting in small world and sand.'},
+{f:'Sounds and early writing',look:'Uses sounds e and v when reading or writing a word at the writing table or in role play.',then:'Secure: encourage a short sentence. Not yet: more oral blending in a small group.'},
+{f:'Talk and role (WAU, PDMU)',look:'Uses topic words in role play and speaks so others can hear.',then:'Secure: pose an open problem. Not yet: model language in role play; rehearse with a partner.'}],
+ev:{a:'',b:'',c:'',d:'',e:''}}}
+function blank(){var S0=sample();return{theme:'',date:'',q:'',words:[],song:'',visit:'',home:'',
+areas:AREAS.map(function(a){return{a:a,li:'',wilf:[],inp:'',pr:''}}),
+sched:S0.sched.map(function(r){return{t:r.t,n:r.n,play:r.play,c:['','','','','']}}),play:[],diff:[{i:'',s:'',c:'',e:''}],vis:'',
+obs:[{f:'',look:'',then:''},{f:'',look:'',then:''},{f:'',look:'',then:''}],ev:{a:'',b:'',c:'',d:'',e:''}}}
+function W(){return Math.max(1,Math.min(38,S.vw||WEEK))}
+function get(w){if(!D[w]){D[w]=w==11?sample():blank()}return D[w]}
+function save(){try{sv(KEY,D);sv(OKEY,O)}catch(e){}}
+function X(s){return esc(s==null?'':String(s))}
+function getp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
+function setp(o,p,v){var k=p.split('.'),l=k.pop(),t=k.reduce(function(a,x){return a[x]},o);t[l]=v}
+function F(p,ph,rows){var o=get(W()),v=getp(o,p),isL=Array.isArray(v);
+ if(ST.edit)return '<textarea class="p1i" rows="'+(rows||2)+'" data-p="'+p+'" '+(isL?'data-l="1"':'')+' placeholder="'+X(ph||'')+'" aria-label="'+X(ph||p)+'">'+X(isL?v.join((p.indexOf('.qs')>0||p.indexOf('.wilf')>0)?'\n':', '):v)+'</textarea>';
+ var t=isL?v.join(', '):v;return t?X(t):'<span class="p1m">'+X(ph||'Not filled in yet')+'</span>'}
+function tag(a){return '<span class="p1t" style="background:'+COL[a]+'1a;color:'+COL[a]+';border-color:'+COL[a]+'55">'+(AN[a]||a)+'</span>'}
+function chips(l){return l&&l.length?'<div class="p1w">'+l.map(function(x){return '<span>'+X(x)+'</span>'}).join('')+'</div>':''}
+function filled(o){var n=0;[o.theme&&o.q,o.sched.some(function(r){return r.c.some(Boolean)}),o.areas.some(function(a){return a.li}),o.play.length,o.diff.some(function(d){return d.i}),o.obs.some(function(x){return x.f}),Object.keys(o.ev).some(function(k){return o.ev[k]})].forEach(function(b){if(b)n++});return n}
+var SEC=[['ov','At a glance'],['sc','Schedule'],['te','Teaching'],['pl','Play'],['su','Support'],['ob','Observe'],['ev','Evaluate']];
+function secHead(id,t,sub){return '<div class="p1h" id="p1-'+id+'"><h3>'+t+'</h3>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+function view(){var w=W(),o=get(w),n=filled(o),e=ST.edit;
+ var h='<div class="p1x'+(e?' p1e':'')+'">';
+ h+='<div class="p1bar noprint"><div class="p1seg"><button class="on">Play plan</button><button onclick="P1X.lessons()">Curriculum lessons</button></div>'
+ +'<div class="p1nav">'+SEC.map(function(s){return '<button class="p1c'+(ST.sec==s[0]?' on':'')+'" onclick="P1X.go(\''+s[0]+'\')">'+s[1]+'</button>'}).join('')+'</div><span class="p1sp"></span>'
+ +'<span class="p1pr" title="Sections with something written in them">'+n+' of 7 sections</span>'
+ +'<button class="bt '+(e?'y':'w')+'" onclick="P1X.edit()">'+(e?'✔ Done editing':'✎ Edit plan')+'</button>'
+ +'<button class="bt w" onclick="P1X.copy()">⧉ Copy to next week</button><button class="bt w" onclick="print()">🖨 Print</button></div>';
+ h+='<div class="p1wk noprint"><button class="btn" onclick="S.vw='+(w-1)+';render()">‹</button><h2>P1 · Week '+w+(w==WEEK?' (current week)':'')+'</h2><button class="btn" onclick="S.vw='+(w+1)+';render()">›</button><button class="btn g" onclick="S.vw=WEEK;render()">Go to current week</button>'+(w!=11&&!D[w]?'':'')+'</div>';
+ // overview
+ h+='<section id="p1-ov" class="p1hero"><div><small>'+X(o.date||'Week '+w)+'</small><h2>'+F('theme','Theme for the week',1)+'</h2><p>'+F('song','Story, rhyme or song',1)+'</p></div><div class="p1q"><small>Big question</small>'+F('q','Big question for the children',2)+'</div></section>';
+ h+='<div class="p1g3"><div class="gl"><h3>Key vocabulary</h3>'+(e?F('words','nurse, doctor, ambulance...',2):chips(o.words)||'<span class="p1m">Add 5 to 8 words</span>')+'</div><div class="gl"><h3>Visitor or visit</h3><p>'+F('visit','Who is visiting, or where are we going?',2)+'</p></div><div class="gl"><h3>Home link</h3><p>'+F('home','One thing to talk about or find at home',2)+'</p></div></div>';
+ // schedule
+ h+=secHead('sc','Schedule','Set once, change only what is different this week. Click a focus group to jump to its observations.');
+ h+='<div class="gl p1sc"><table><thead><tr><th>Time</th><th>Part of the day</th>'+['Mon','Tue','Wed','Thu','Fri'].map(function(d){return '<th>'+d+'</th>'}).join('')+'</tr></thead><tbody>'
+ +o.sched.map(function(r,i){return '<tr class="'+(r.play?'p1pl':'')+'"><td class="tm">'+(e?'<input class="p1i" data-p="sched.'+i+'.t" value="'+X(r.t)+'" aria-label="Start time">':X(r.t))+'</td><th scope="row">'+(e?'<input class="p1i" data-p="sched.'+i+'.n" value="'+X(r.n)+'" aria-label="Part of the day">':X(r.n))+'</th>'
+ +r.c.map(function(c,j){var m=/^Focus group ([ABC])/.exec(c);return '<td>'+(e?'<textarea class="p1i" rows="2" data-p="sched.'+i+'.c.'+j+'" aria-label="'+X(r.n)+' '+['Mon','Tue','Wed','Thu','Fri'][j]+'">'+X(c)+'</textarea>':(m?'<button class="p1fg" onclick="P1X.focus(\''+m[1]+'\')">Group '+m[1]+'</button>':X(c)))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+ // teaching
+ h+=secHead('te','Teaching inputs','Short adult-led teaching, then children practise it in play.');
+ h+='<div class="gl">'+o.areas.map(function(a,i){var k='areas.'+i+'.';if(!e&&!a.li&&!a.inp)return '';return '<div class="p1ar"><span class="p1dot" style="background:'+COL[a.a]+'"></span><div class="p1b"><h4>'+(AN[a.a]||a.a)+'</h4>'
+ +'<div class="p1l"><b>I am learning to</b><div>'+F(k+'li','Learning intention',2)+'</div></div>'
+ +'<div class="p1l"><b>Success</b><div class="p1ok">'+(e?F(k+'wilf','One "I can..." per line',2):a.wilf.map(function(x){return '<span>✓ '+X(x)+'</span>'}).join('')||'<span class="p1m">Add "I can..." statements</span>')+'</div></div>'
+ +'<div class="p1l"><b>Short input</b><div>'+F(k+'inp','What the adult teaches, and for how long',2)+'</div></div>'
+ +'<div class="p1l"><b>Practise in play</b><div>'+F(k+'pr','Where children practise it',2)+'</div></div></div></div>'}).join('')
+ +'<div class="p1lw noprint"><b>Curriculum planner lessons this week</b> '+yrL(1).filter(function(l){return l.week==w}).slice(0,9).map(function(l){return '<button class="p1lc" onclick="openLesson(\''+l.id+'\')">'+X(l.topic.length>46?l.topic.slice(0,44)+'…':l.topic)+'</button>'}).join('')+'</div></div>';
+ // play
+ h+=secHead('pl','Play provision','Core provision stays as normal. List only this week\'s enhancements.');
+ var fl=['All','Indoor','Outdoor'].concat(AREAS.map(function(a){return AN[a]||a}));
+ h+='<div class="p1f noprint">'+fl.map(function(f){var k=f=='The Arts'?'Arts':f;return '<button class="p1c'+(ST.flt==k?' on':'')+'" onclick="P1X.flt(\''+k+'\')">'+f+'</button>'}).join('')+(e?'<span class="p1sp"></span><select id="p1add" aria-label="Add a play area"><option value="">+ Add play area…</option>'+PRESETS.map(function(p){return '<option>'+p+'</option>'}).join('')+'</select>':'')+'</div>';
+ h+='<div class="p1pg">'+(o.play.map(function(p,i){if(ST.flt=='Indoor'&&p.io!='in'||ST.flt=='Outdoor'&&p.io!='out'||AREAS.indexOf(ST.flt)>=0&&p.ar.indexOf(ST.flt)<0)return '';var k='play.'+i+'.';
+ return '<details class="p1pc" '+(e?'open':'')+'><summary><span class="p1io '+p.io+'">'+(p.io=='in'?'INDOOR':'OUTDOOR')+'</span><b>'+(e?'<input class="p1i" data-p="'+k+'n" value="'+X(p.n)+'" aria-label="Area name">':X(p.n))+'</b><div>'+p.ar.map(tag).join('')+'</div><p>'+F(k+'li','Learning intention for this area',2)+'</p></summary>'
+ +'<div class="p1d"><div class="p1l"><b>This week\'s enhancement</b><div>'+F(k+'enh','Resources added',2)+'</div></div><div class="p1l"><b>Adult role</b><div>'+F(k+'adult','What the adult does',2)+'</div></div><div class="p1l"><b>Questions</b><div>'+(e?F(k+'qs','One question per line',3):p.qs.map(function(q){return '<div class="p1qq">“'+X(q)+'”</div>'}).join(''))+'</div></div><div class="p1l"><b>Words to model</b><div>'+(e?F(k+'w','Words, separated by commas',2):chips(p.w))+'</div></div><div class="p1l"><b>Look for</b><div>'+F(k+'look','What to look for',2)+'</div></div>'
+ +'<div class="p1ac noprint"><button class="bt y" onclick="P1X.focusObs()">Record an observation</button>'+(e?'<select class="p1i" data-p="'+k+'io" aria-label="Indoor or outdoor"><option value="in"'+(p.io=='in'?' selected':'')+'>Indoor</option><option value="out"'+(p.io=='out'?' selected':'')+'>Outdoor</option></select><button class="bt w" onclick="P1X.del('+i+')">Remove</button>':'')+'</div></div></details>'}).join('')||'<div class="gl"><p class="p1m">No play areas yet. Turn on Edit plan, then use "+ Add play area".</p></div>')+'</div>';
+ // support
+ h+=secHead('su','Support, core and extend');
+ h+='<div class="gl p1sc"><table><thead><tr><th>Intention</th><th>Support</th><th>Core</th><th>Extend</th></tr></thead><tbody>'+o.diff.map(function(d,i){var k='diff.'+i+'.';return '<tr><th scope="row">'+F(k+'i','Intention',1)+'</th><td>'+F(k+'s','Support',2)+'</td><td>'+F(k+'c','Core',2)+'</td><td>'+F(k+'e','Extend',2)+'</td></tr>'}).join('')+'</tbody></table><p class="p1m" style="margin:8px 0 0"><b>Visual support:</b> '+F('vis','Now/next card, picture cards, quiet space',1)+'</p></div>';
+ // observe
+ h+=secHead('ob','Observe','No pupil names here. Groups A, B and C are listed in your own records.');
+ h+='<div class="gl"><div class="p1gr noprint">'+['A','B','C'].map(function(g){return '<button class="p1c'+(ST.grp==g?' on':'')+'" onclick="P1X.grp(\''+g+'\')">Group '+g+'</button>'}).join('')+'<span class="p1m">Rotate so every child is seen across the week.</span></div>'
+ +o.obs.map(function(x,i){var key=w+'|'+ST.grp+'|'+i,r=O[key]||{};return '<div class="p1ob"><div><h4>'+(i+1)+'. '+F('obs.'+i+'.f','Focus',1)+'</h4><div class="p1l"><b>Look for</b><div>'+F('obs.'+i+'.look','What to look for',2)+'</div></div><div class="p1l"><b>Then</b><div>'+F('obs.'+i+'.then','Response if secure or not yet',2)+'</div></div></div>'
+ +'<div class="p1rc"><b class="lab">Group '+ST.grp+': what we saw</b><div class="p1sg">'+[['E','Emerging'],['D','Developing'],['S','Secure'],['A','Applying independently']].map(function(l){return '<button class="p1lv'+(r.l==l[0]?' on':'')+'" data-l="'+l[0]+'" aria-pressed="'+(r.l==l[0])+'" onclick="P1X.lv(\''+key+'\',\''+l[0]+'\')">'+l[1]+'</button>'}).join('')+'</div><div class="p1sg">'+['Independent','With a prompt','With modelling','With adult support'].map(function(s){return '<button class="p1lv sm'+(r.s==s?' on':'')+'" aria-pressed="'+(r.s==s)+'" onclick="P1X.sup(\''+key+'\',\''+s+'\')">'+s+'</button>'}).join('')+'</div><textarea class="p1i" rows="2" data-o="'+key+'" placeholder="Short factual note: what the child said or did" aria-label="Observation note">'+X(r.n||'')+'</textarea></div></div>'}).join('')+'</div>';
+ // evaluate
+ h+=secHead('ev','Evaluate','About the learning, not the activity. Carry changes into next week.');
+ h+='<div class="gl p1ev">'+[['a','What went well (learning, not activity)'],['b','What did not work, or what children found hard'],['c','What children asked for or showed interest in'],['d','Which adult interaction moved learning forward?'],['e','Changes for next week: keep, remove, add']].map(function(q){return '<div><label>'+q[1]+'</label><textarea class="p1i live" rows="2" data-p="ev.'+q[0]+'" aria-label="'+q[1]+'">'+X(o.ev[q[0]])+'</textarea></div>'}).join('')+'</div>';
+ return h+'</div>'}
+var CSS='.p1x{--r:18px}.p1bar{position:sticky;top:66px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.99);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin-bottom:12px;box-shadow:0 6px 18px rgba(6,48,31,.08)}'
++'.p1sp{flex:1}.p1seg{display:flex;background:var(--g1);border-radius:12px;padding:3px}.p1seg button{border:0;background:transparent;border-radius:10px;padding:8px 12px;min-height:40px;font-weight:700;color:var(--g9);cursor:pointer}.p1seg .on{background:var(--y)}'
++'.p1nav{display:flex;gap:4px;flex-wrap:wrap}.p1c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;color:var(--g9);cursor:pointer;font-size:13.5px}.p1c.on{background:var(--y);border-color:var(--y)}.p1pr{font-size:12.5px;font-weight:700;color:var(--g6);background:var(--g1);border-radius:999px;padding:6px 12px}'
++'.p1wk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.p1wk h2{font-size:20px;font-weight:800;color:var(--g9);margin:0}'
++'.p1hero{background:linear-gradient(135deg,#0e4a31,#046a38);color:#fff;border-radius:20px;padding:20px 24px;margin-bottom:14px;display:grid;grid-template-columns:1fr minmax(220px,320px);gap:18px;align-items:center}.p1hero small{letter-spacing:.06em;text-transform:uppercase;font-weight:700;opacity:.85;font-size:12px}.p1x .p1hero h2{color:#fff!important;margin:4px 0;font-size:25px;font-weight:800}.p1hero p{margin:0;font-size:16px;opacity:.95}.p1q{background:#ffd60a;color:#02381e;border-radius:16px;padding:12px 16px;font-weight:700}.p1q small{color:#02381e;display:block;opacity:.8}'
++'.p1g3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-bottom:6px}.p1g3 p{margin:0;font-size:14.5px}'
++'.p1h{margin:24px 0 8px;scroll-margin-top:240px}.p1h h3{font-size:19px;font-weight:800;color:var(--g9);margin:0}.p1h small{color:var(--mut);font-size:13px}'
++'.p1w{display:flex;flex-wrap:wrap;gap:6px}.p1w span{background:#fff3b0;color:#02381e;border-radius:9px;padding:3px 10px;font-weight:700;font-size:13.5px}.p1m{color:var(--mut);font-size:13.5px}'
++'.p1sc{overflow-x:auto;padding:0}.p1sc table{table-layout:fixed;width:100%;border-collapse:collapse;min-width:820px}.p1sc th,.p1sc td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:left;vertical-align:top}.p1sc thead th{background:var(--g9);color:#fff;font-size:13px}.p1sc tbody th{color:var(--g9);font-weight:800;white-space:nowrap}.p1sc th:nth-child(1),.p1sc td.tm{width:90px}.p1sc th:nth-child(2),.p1sc tbody th{width:150px;white-space:normal}.p1sc .tm{font-weight:800;color:var(--g6);white-space:nowrap}.p1sc tr.p1pl td,.p1sc tr.p1pl th{background:#fff8d1}'
++'.p1fg{border:0;background:#ffd60a;color:#02381e;font-weight:800;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}'
++'.p1ar{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.p1ar:first-child{border-top:0}.p1dot{width:12px;height:12px;border-radius:50%;margin-top:7px;flex:none}.p1b{flex:1}.p1b h4{margin:0 0 4px;color:var(--g9);font-size:15.5px;font-weight:800}'
++'.p1l{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:3px 0;font-size:14px}.p1l>b{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding-top:2px}.p1ok span{display:block;color:var(--g6);font-weight:600}'
++'.p1lw{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}.p1lc{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;margin:3px 3px 0 0;cursor:pointer;color:var(--g9);font-weight:600;min-height:32px}'
++'.p1f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.p1f select{border:1.5px solid var(--g6);border-radius:12px;padding:8px 12px;min-height:40px;font-weight:700;color:var(--g9)}'
++'.p1pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start}.p1pc{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.p1pc[open]{border-color:var(--g6);box-shadow:0 6px 18px rgba(6,48,31,.08)}.p1pc summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px}.p1pc summary::-webkit-details-marker{display:none}.p1pc summary b{display:block;color:var(--g9);font-size:15.5px;margin:2px 0 4px}.p1pc summary p{margin:6px 0 0;font-size:13.5px;color:#334}.p1pc summary::after{content:"Show adult role and look-fors ▾";display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--g6)}.p1pc[open] summary::after{content:"Hide ▴"}'
++'.p1d{padding:2px 14px 12px;border-top:1px dashed var(--line)}.p1d .p1l{grid-template-columns:110px 1fr}.p1qq{background:var(--g1);border-radius:10px;padding:5px 10px;margin:3px 0;font-style:italic}.p1ac{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}'
++'.p1io{font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:1px 7px;display:inline-block}.p1io.in{background:#e3ecff;color:#1e3a8a}.p1io.out{background:#dff3e4;color:#14532d}.p1t{display:inline-block;font-size:12px;font-weight:700;border:1px solid;border-radius:8px;padding:1px 8px;margin:0 4px 0 0}'
++'.p1gr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.p1ob{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.p1ob h4{margin:0 0 4px;color:var(--g9);font-size:15px}.p1sg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.lab{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}'
++'.p1lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;min-height:40px;font-weight:700;color:var(--g9);cursor:pointer;font-size:13.5px}.p1lv.sm{font-size:12.5px;font-weight:600;min-height:36px}.p1lv.on{color:#fff;background:#046a38;border-color:#046a38}.p1lv[data-l=E].on{background:#7a5a00;border-color:#7a5a00}.p1lv[data-l=D].on{background:#1d4ed8;border-color:#1d4ed8}.p1lv[data-l=A].on{background:#6d28d9;border-color:#6d28d9}'
++'.p1ev{display:grid;grid-template-columns:1fr 1fr;gap:12px}.p1ev label{font-weight:700;color:var(--g9);font-size:14px;display:block;margin-bottom:3px}'
++'.p1i{width:100%;font:inherit;font-size:14px;border:1.5px solid #c9d6cd;border-radius:10px;padding:7px 10px;background:#fff;resize:vertical}.p1e .p1i{border-color:var(--g6);background:#fbfffb}.p1i:focus{outline:3px solid #ffd60a;outline-offset:0}'
++'@media(max-width:900px){.p1hero,.p1g3,.p1pg,.p1ob,.p1ev{grid-template-columns:1fr}.p1l{grid-template-columns:1fr}.p1nav{width:100%;overflow-x:auto;flex-wrap:nowrap}}'
++'@media print{.p1bar,.p1wk{display:none}.p1pc{break-inside:avoid}.p1x .gl{box-shadow:none}}';
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+var T;function later(){clearTimeout(T);T=setTimeout(save,400)}
+document.addEventListener('input',function(ev){var t=ev.target;if(!t.closest||!t.closest('.p1x'))return;var p=t.getAttribute('data-p'),o=t.getAttribute('data-o');
+ if(o){var r=O[o]||(O[o]={});r.n=t.value;later();return}
+ if(!p)return;var v=t.value;if(t.hasAttribute('data-l'))v=v.split(p.indexOf('.qs')>0||p.indexOf('.wilf')>0?/\n/:/[,\n]/).map(function(s){return s.trim()}).filter(Boolean);setp(get(W()),p,v);later()});
+document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.id=='p1add'&&t.value){var o=get(W());o.play.push({n:t.value,io:/Mud|Outdoor/.test(t.value)?'out':'in',ar:[],enh:'',li:'',adult:'',qs:[],w:[],look:''});save();render()}
+ else if(t&&t.getAttribute&&t.getAttribute('data-p')&&t.tagName=='SELECT'){setp(get(W()),t.getAttribute('data-p'),t.value);save();render()}});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.p1pc').forEach(function(d){d.open=true})});
+window.P1X={edit:function(){ST.edit=!ST.edit;save();render()},flt:function(f){ST.flt=f;render();P1X.go('pl')},grp:function(g){ST.grp=g;render();P1X.go('ob')},focus:function(g){ST.grp=g;render();P1X.go('ob')},focusObs:function(){render();P1X.go('ob')},
+ lv:function(k,l){var r=O[k]||(O[k]={});r.l=r.l==l?'':l;save();var y=scrollY;render();scrollTo(0,y)},sup:function(k,s){var r=O[k]||(O[k]={});r.s=r.s==s?'':s;save();var y=scrollY;render();scrollTo(0,y)},
+ del:function(i){get(W()).play.splice(i,1);save();render()},
+ copy:function(){var w=W(),n=Math.min(38,w+1),src=get(w),c=JSON.parse(JSON.stringify(src));c.ev={a:'',b:'',c:'',d:'',e:''};c.date='';D[n]=c;save();S.vw=n;render();toast('Copied to Week '+n+'. Edit what changes.')},
+ lessons:function(){S.p1raw=true;render();S.p1raw=false},
+ go:function(id){ST.sec=id;var e=document.getElementById('p1-'+id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.p1nav .p1c').forEach(function(b,i){b.classList.toggle('on',SEC[i][0]==id)})}};
+var _r=render;render=function(){if(S.year==1&&S.mode=='week'&&!S.p1raw){_r();try{var y=scrollY;$('main').innerHTML=view();}catch(e){console.error(e)}return}_r()};
+})();
+</script>
 </body></html>
