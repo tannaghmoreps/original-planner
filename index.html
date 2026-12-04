@@ -2049,7 +2049,7 @@ const IC2={plan:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC2[k]}</svg>`;
 /* ---------- TODAY ---------- */
 function viewToday(){const y=S.year,st=stats(y),a=st.all,t=WEEK<=15?1:WEEK<=26?2:3;
- const wl=yrL(y).filter(l=>l.week==WEEK),wd=wl.filter(l=>S.taught[l.id]).length;
+ const wl=yrL(y).filter(l=>l.week==WEEK&&l.subj!='outdoor'),wd=wl.filter(l=>S.taught[l.id]).length;
  const pct=a.n?a.d/a.n:0,track=a.due?a.dt/a.due:1,beh=a.due-a.dt;
  const tcls=track>=1?'ok':track>=.75?'mid':'bad',ttxt=track>=1?'On track':track>=.75?'Nearly there':'Catch-up needed';
  const _ne=awEff().sort((p,q)=>p.w-q.w).find(e=>e.w>=WEEK),nw=_ne?_ne.w:0,ht=_ne?_ne.ht:0,papers=nw?['num','lit'].map(k=>asFor(k,y,ht)).filter(Boolean):[];
@@ -2264,7 +2264,7 @@ function pushBtn(id){const l=LES.find(x=>x.id==id);if(!l||l.assessmentWeek)retur
 function togTaught(id,btn){S.taught[id]=!S.taught[id];sv('p_ict_taught',S.taught);toast(S.taught[id]?'Marked taught':'Marked untaught');if(btn){btn.textContent=S.taught[id]?'✔ Taught (click to undo)':'Mark as taught';btn.classList.toggle('g',!!S.taught[id])}render()}
 function openEvent(w){const y=S.year,W=w||WEEK;
  const weeks=Array.from({length:38},(_,i)=>i+1).map(x=>`<option value="${x}" ${x==W?'selected':''}>Week ${x}${monOf(x)?' · w/c '+fmtD(monOf(x),{day:'numeric',month:'short'}):''}</option>`).join('');
- const wl=LES.filter(l=>l.year==y&&l.week==W&&!l.assessmentWeek).sort((a,b)=>(a.ord||0)-(b.ord||0)||(a.id<b.id?-1:1));
+ const wl=LES.filter(l=>l.year==y&&l.week==W&&!l.assessmentWeek&&l.subj!='outdoor').sort((a,b)=>(a.ord||0)-(b.ord||0)||(a.id<b.id?-1:1));
  const list=SJ4.map(k=>{const A=wl.filter(l=>l.subj==k);if(!A.length)return '';return `<div style="margin-top:10px"><div style="font-size:12px;font-weight:800;color:${SJC[k]};text-transform:uppercase;letter-spacing:.06em">${SJN[k]}</div>${A.map(l=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin-top:4px;border:1px solid #e2eee5;border-radius:12px;font-size:14px;cursor:${S.taught[l.id]?'default':'pointer'};${S.taught[l.id]?'opacity:.5;background:#f4f8f5':''}"><input type="checkbox" class="evc" value="${l.id}" ${S.taught[l.id]?'disabled':''} style="margin-top:3px;width:17px;height:17px;flex:none"><span style="flex:1">${esc(cut(l.topic,95))}${S.taught[l.id]?' <em style="color:#5d7366;font-style:normal;font-size:12px">· already taught</em>':''}${l.pf?' <em class="pfb">↪ from wk '+l.pf+'</em>':''}</span></label>`).join('')}</div>`}).join('')||'<p style="color:#5d7366">No lessons planned in that week.</p>';
  const moved=LES.filter(l=>l.year==y&&(S.skip||{})[l.id]);
  modal(`<div id="evp"><h2 class="text-xl font-bold mb-1">Trip or event · P${y}</h2><p style="font-size:13px;color:#5d7366;margin:0 0 10px">Missed some lessons to a trip, assembly or school event? Pick the week, tick the lessons you did not get to, and they move to the start of next week. The lessons after them shift along one place.</p>
@@ -2463,7 +2463,7 @@ function rs(o,f){if(typeof o=='string')return f(o);if(Array.isArray(o))return o.
 /* ===== UI refresh: white canvas, new banner, Today layout, Overviews ===== */
 (function(){
 const D=()=>{const y=S.year,st=stats(y),a=st.all,t=WEEK<=15?1:WEEK<=26?2:3;
- const wl=yrL(y).filter(l=>l.week==WEEK),wd=wl.filter(l=>S.taught[l.id]).length;
+ const wl=yrL(y).filter(l=>l.week==WEEK&&l.subj!='outdoor'),wd=wl.filter(l=>S.taught[l.id]).length;
  const pct=a.n?a.d/a.n:0,track=a.due?a.dt/a.due:1,beh=a.due-a.dt;
  const tcls=track>=1?'ok':track>=.75?'mid':'bad',ttxt=track>=1?'On track':track>=.75?'Nearly there':'Catch-up needed';
  const _ne=awEff().sort((p,q)=>p.w-q.w).find(e=>e.w>=WEEK),nw=_ne?_ne.w:0,ht=_ne?_ne.ht:0,papers=nw?['num','lit'].map(k=>asFor(k,y,ht)).filter(Boolean):[];
@@ -2473,7 +2473,7 @@ const LR=l=>`<div class="tv-l ${S.taught[l.id]?'dn':''}"><input type="checkbox" 
 const SUBB=(d,sj,cls)=>{const A=d.wl.filter(l=>l.subj==sj),n=A.filter(l=>S.taught[l.id]).length;return `<div class="tv-sub ${cls||''}" style="--c:${SJC[sj]}"><div class="tv-sh"><span class="tv-se">${SJE[sj]}</span><b>${SJN[sj]}</b><em>${A.length?n+'/'+A.length:''}</em><a class="tka" onclick="tickAll('${sj}')">✓ tick all</a></div><div class="tv-ls">${A.length?A.map(LR).join(''):'<div class="empty">No lesson this week.</div>'}</div></div>`};
 const QA=()=>`<div class="tv-qa"><button class="tile y" onclick="openWeekPlan(${WEEK})">${svgI('plan')}<b>Plan my week</b><span>One-page printable plan</span></button><button class="tile" onclick="openCover(${WEEK})">${svgI('cover')}<b>Cover pack</b><span>For a supply teacher</span></button><button class="tile" onclick="S.mode='shelf';render()">${svgI('shelf')}<b>Resource shelf</b><span>Links, slides, videos</span></button><button class="tile" onclick="S.mode='map';render()">${svgI('map')}<b>Curriculum map</b><span>How skills build P1–P7</span></button></div>`;
 const NXT=d=>d.nxt.length?`<div class="tv-up">${d.nxt.map(l=>`<span title="${esc(l.topic)}" onclick="openLesson('${l.id}')"><i style="background:${SJC[l.subj]}"></i><b style="color:${SJC[l.subj]}">${SJN[l.subj]}</b> ${esc(wcut(l.topic,46))}</span>`).join('')}</div>`:'<div class="empty">Nothing planned.</div>';
-const BARS=d=>SJ4.map(sj=>{const s=d.st[sj];return `<div class="tv-pb"><div class="tv-pt"><b>${SJN[sj]}</b><span>${s.dt} of ${s.due} due taught · ${s.d}/${s.n} overall</span></div><div class="pbar"><i class="due" style="width:${s.n?100*s.due/s.n:0}%"></i><i style="width:${s.n?100*s.d/s.n:0}%;background:${SJC[sj]}"></i></div></div>`}).join('');
+const BARS=d=>SJ4.filter(sj=>sj!='outdoor').map(sj=>{const s=d.st[sj];return `<div class="tv-pb"><div class="tv-pt"><b>${SJN[sj]}</b><span>${s.dt} of ${s.due} due taught · ${s.d}/${s.n} overall</span></div><div class="pbar"><i class="due" style="width:${s.n?100*s.due/s.n:0}%"></i><i style="width:${s.n?100*s.d/s.n:0}%;background:${SJC[sj]}"></i></div></div>`}).join('');
 const NA=d=>`<b class="tv-k">Next assessment</b>${d.nw?`<div class="tv-big">Wk ${d.nw}</div><span class="tv-sm">${d.nw==WEEK?'This week':'In '+(d.nw-WEEK)+' week'+(d.nw-WEEK>1?'s':'')} · half term ${d.ht}</span>`:'<div class="tv-big">Done</div><span class="tv-sm">All six papers have run</span>'}${d.papers.length?`<div class="tv-pp">${d.papers.map(p=>`<button class="bt w" onclick="openAS('${p.id}')">📝 ${p.subj=='num'?'Numeracy':'Literacy'}</button>`).join('')}</div>`:''}`;
 const TRIP=d=>`P${d.y} · w/c ${monOf(WEEK)?fmtD(monOf(WEEK)):'—'} <a class="tkb" onclick="tickAll()">✓ Tick all</a> <a id="tripLnk" onclick="openEvent()">Trip or event?</a>`;
 const TV={};
@@ -2486,7 +2486,7 @@ TV[4]=()=>{const d=D();return `<div class="tv3 tv4">
   <section class="tv-card tv-b4">${NA(d)}</section></div>
  ${yearStrip(d.y)}
  ${attnChips(d.y)}
- <div class="tv4g"><div class="tv4l"><section class="tv-card"><div class="tv-ch"><h3>This week's lessons</h3><small>${TRIP(d)}</small></div><div class="tv-g2 tv-ord">${(()=>{const big=['lit','num'],sm1=['ict','pe'],all=SJ4.slice(),o1=big.filter(k=>all.includes(k)),o2=sm1.filter(k=>all.includes(k)),o3=all.filter(k=>!big.includes(k)&&!sm1.includes(k));return o1.map(k=>SUBB(d,k)).join('')+o2.concat(o3).map(k=>SUBB(d,k,'sm')).join('')})()}</div></section>
+ <div class="tv4g"><div class="tv4l"><section class="tv-card"><div class="tv-ch"><h3>This week's lessons</h3><small>${TRIP(d)}</small></div><div class="tv-g2 tv-ord">${(()=>{const big=['lit','num'],sm1=['ict','pe'],all=SJ4.filter(k=>k!='outdoor'),o1=big.filter(k=>all.includes(k)),o2=sm1.filter(k=>all.includes(k)),o3=all.filter(k=>!big.includes(k)&&!sm1.includes(k));return o1.map(k=>SUBB(d,k)).join('')+o2.concat(o3).map(k=>SUBB(d,k,'sm')).join('')})()}</div></section>
  <section class="tv-card"><div class="tv-ch"><h3>Progress by subject</h3><small>solid = taught · pale = due by now</small></div><div class="tv-g2 tv-pg">${BARS(d)}</div></section></div>
  <aside class="tv4r"><section class="tv-card"><div class="tv-ch"><h3>Quick actions</h3></div>${QA()}</section>${window.stkSticky?stkSticky():''}<section class="tv-card"><div class="tv-ch"><h3>Coming up next week</h3></div>${NXT(d)}</section></aside></div>
  </div>${bkCard()}`};
