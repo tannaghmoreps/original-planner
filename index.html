@@ -1870,7 +1870,8 @@ const MODEN={today:'Today',plan:'Lessons',over:'Overviews',week:'This week',dash
 const rbtn=(k,t,on,fn)=>`<button class="rb ${on?'on':''}" title="${t}" aria-label="${t}" onclick="${fn}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${t}</span></button>`;
 function moveInd(id,box){const ind=document.getElementById(id),b=document.querySelector('#'+box+' .rb.on');if(!ind)return;if(!b){ind.style.opacity=0;return}ind.style.height=b.offsetHeight+'px';ind.style.transform='translateY('+b.offsetTop+'px)';ind.style.opacity=1}
 function drawNav2(){const g=$('subs');if(!g)return;
-g.innerHTML=Object.keys(SUBJ).map(k=>rbtn(k,SUBJ[k].name,S.subj==k&&!SPECIAL.includes(S.mode),`if(SPECIAL.includes(S.mode))S.mode='plan';setSubj('${k}')`)).join('');
+if(S.subj=='outdoor'&&!SPECIAL.includes(S.mode)){S.subj='ict'}
+g.innerHTML=Object.keys(SUBJ).filter(k=>k!='outdoor').map(k=>rbtn(k,SUBJ[k].name,S.subj==k&&!SPECIAL.includes(S.mode),`if(SPECIAL.includes(S.mode))S.mode='plan';setSubj('${k}')`)).join('');
 $('modes').innerHTML=Object.keys(MODEN).map(k=>rbtn(k,MODEN[k],S.mode==k,`S.mode='${k}';render()`)).join('');
 $('tabs').innerHTML=[1,2,3,4,5,6,7].map(y=>`<button class="navb ${S.year==y?'on':''}" title="${KS[y]}" onclick="S.year=${y};render()">P${y}</button>`).join('');
 moveInd('ind1','subs');moveInd('ind2','modes');
