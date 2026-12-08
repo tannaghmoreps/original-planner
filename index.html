@@ -2078,6 +2078,7 @@ function openWeekPlan(w){w=Math.max(1,Math.min(38,w||WEEK));const y=S.year,t=w<=
 /* ---------- COVER PACK ---------- */
 const COV={d:0,off:{}};let COVED={};try{COVED=JSON.parse(localStorage.getItem('p_cov_ed')||'{}')}catch(e){}
 function covSave(el){COVED[el.dataset.k]=el.innerText;try{localStorage.setItem('p_cov_ed',JSON.stringify(COVED))}catch(e){}}
+function covAll(){const L=yrL(S.year).filter(l=>l.week==COV.w),all=L.every(l=>!COV.off[l.id]);L.forEach(l=>{COV.off[l.id]=all});openCover(COV.w)}
 function covReset(){COVED={};try{localStorage.removeItem('p_cov_ed')}catch(e){}openCover(COV.w);toast('Cover pack edits cleared')}
 const ed=(k,def,tag,cls)=>`<${tag||'div'} class="ce ${cls||''}" contenteditable="true" data-k="${esc(k)}" oninput="covSave(this)">${esc(COVED[k]!=null?COVED[k]:def)}</${tag||'div'}>`;
 function openCover(w,d){COV.w=Math.max(1,Math.min(38,w||COV.w||WEEK));if(d!=null)COV.d=d;const y=S.year,L=yrL(y).filter(l=>l.week==COV.w),mon=monOf(COV.w);
@@ -2086,8 +2087,8 @@ function openCover(w,d){COV.w=Math.max(1,Math.min(38,w||COV.w||WEEK));if(d!=null
  const vocab=[...new Set(sel.flatMap(l=>(l.vocab||[]).slice(0,5)))].slice(0,12).join(' · ');
  const card=l=>{const steps=(l.taskSteps&&l.taskSteps.length?l.taskSteps:(l.plan||[]).map(p=>p.t||'')).filter(Boolean).slice(0,4).map(x=>'• '+cut(x,95)).join('\n');
   return `<div class="cv">${ed('t:'+l.id,SJN[l.subj]+' · '+l.topic,'h4')}<div class="cr"><b>Aim</b>${ed('a:'+l.id,cut(l.objectives,150))}</div><div class="cr"><b>Set-up</b>${ed('s:'+l.id,cut(l.setup,170))}</div>${steps?`<div class="cr"><b>Pupils do</b>${ed('p:'+l.id,steps,'div','pre')}</div>`:''}${l.troubleshooting?`<div class="cr"><b>If stuck</b>${ed('h:'+l.id,cut(l.troubleshooting,150))}</div>`:''}</div>`};
- modal(`<div class="noprint gl" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="openCover(${COV.w-1})">‹</button><b>Week ${COV.w}</b><button class="btn" onclick="openCover(${COV.w+1})">›</button>${['Mon','Tue','Wed','Thu','Fri'].map((n,i)=>`<button class="kpill ${COV.d==i?'on':''}" onclick="openCover(${COV.w},${i})">${n}</button>`).join('')}<button class="bt w" style="margin-left:auto" onclick="covReset()">↺ Reset my edits</button></div><div style="margin-top:10px;font-size:12.5px;color:var(--mut)">Tick the lessons the cover teacher will teach. <b>Click any text in the pack below to edit it.</b> Edits are saved on this computer.</div>${L.map(l=>`<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" ${COV.off[l.id]?'':'checked'} onchange="COV.off['${l.id}']=!this.checked;openCover(${COV.w})"> <b style="color:${SJC[l.subj]}">${SJN[l.subj]}</b> ${esc(cut(l.topic,90))}</label>`).join('')||'<div class="empty">No lessons this week.</div>'}</div>
- <div class="pp">${ed('title','Cover teacher pack · P'+y,'h2')}<div class="sub">${ed('date','Tannaghmore Primary School · '+dayDate+' · Week '+COV.w,'div')}</div><b class="cl">NOTES FROM THE CLASS TEACHER</b>${ed('notes','','div','cvn')}${vocab?`<div class="cr"><b>Key words</b>${ed('vocab:'+COV.w,vocab)}</div>`:''}${sel.map(card).join('')||'<p>Tick at least one lesson.</p>'}</div>`)}
+ modal(`<div class="noprint gl" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="openCover(${COV.w-1})">‹</button><b>Week ${COV.w}</b><button class="btn" onclick="openCover(${COV.w+1})">›</button>${['Mon','Tue','Wed','Thu','Fri'].map((n,i)=>`<button class="kpill ${COV.d==i?'on':''}" onclick="openCover(${COV.w},${i})">${n}</button>`).join('')}<button class="bt w" style="margin-left:auto" onclick="covReset()">↺ Reset my edits</button></div><div style="margin-top:10px;font-size:12.5px;color:var(--mut)">Tick the lessons the cover teacher will teach. <b>Click any text in the pack below to edit it.</b> Edits are saved on this computer.</div>${L.length?`<div style="margin-top:8px"><button class="bt w" onclick="covAll()">${L.every(l=>!COV.off[l.id])?'Deselect all':'Select all'}</button></div>`:''}${L.map(l=>`<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" ${COV.off[l.id]?'':'checked'} onchange="COV.off['${l.id}']=!this.checked;openCover(${COV.w})"> <b style="color:${SJC[l.subj]}">${SJN[l.subj]}</b> ${esc(cut(l.topic,90))}</label>`).join('')||'<div class="empty">No lessons this week.</div>'}</div>
+ <div class="pp">${ed('title','Cover teacher pack · P'+y,'h2')}<div class="sub">${ed('date','Tannaghmore Primary School · '+dayDate+' · Week '+COV.w,'div')}</div><b class="cl">NOTES FROM THE CLASS TEACHER</b>${ed('notes','','div','cvn')}${vocab?`<div class="cr"><b>Key words</b>${ed('vocab:'+COV.w,vocab)}</div>`:''}${S.year==1&&window.P1COVER?P1COVER(COV.w,COV.d,ed):''}${sel.map(card).join('')||'<p>Tick at least one lesson.</p>'}</div>`)}
 /* ---------- RESOURCE SHELF ---------- */
 S.shq='';S.shs='all';S.shy=false;
 const rKind=u=>/youtu|vimeo/.test(u)?['▶️','Video']:/slides|powerpoint|\.pptx?/.test(u)?['📊','Slides']:/docs\.google|\.docx?|worksheet/.test(u)?['📄','Document']:/drive\.google|dropbox|onedrive|sharepoint/.test(u)?['📁','File']:/canva|padlet|jamboard|wakelet/.test(u)?['🎨','Creative']:['🔗','Website'];
@@ -4239,6 +4240,7 @@ var _cs=document.createElement('style');_cs.textContent='.p1nin2{display:grid;gr
 
 function lookFor(p){var L=null;LOOK.some(function(x){if(x[0].test(p.n)){L=x;return true}});return L?'<div class="p1l"><b>What to look for</b><div class="p1m"><b>P1 (emerging):</b> '+X(L[1])+'<br><b>P2 (consolidating):</b> '+X(L[2])+'</div></div>':''}
 /* P1_DAY: one plan per day, choose the play set-up for each day, merged teaching card with support/core/extend, detail in tabs */
+function W2(){return Math.max(1,Math.min(38,S.vw||WEEK))}
 var DNAME=['Monday','Tuesday','Wednesday','Thursday','Friday'],DSH=['Mon','Tue','Wed','Thu','Fri'];
 var TABS=[['sc','Week timetable'],['te','Learning intentions'],['su','Support and extend ideas'],['pl','Play library'],['ad','Adults'],['ob','Observe'],['ev','Evaluate and review']];
 function pkey(p){return p.io+'|'+p.n}
@@ -4295,7 +4297,7 @@ P1X.qa=function(i){var o=get(W()),d=ST.day,ar=dayPlay(o,d).keys.map(function(k){
 function P1V(h,o,w,e){
  var parts=h.split('<div class="p1h" id="p1-'),head=parts[0],sec={};
  for(var i=1;i<parts.length;i++){var q=parts[i],id=q.slice(0,q.indexOf('"')),k=q.indexOf('</div>')+6,hd=q.slice(0,k),sub=(/<small>(.*?)<\/small>/.exec(hd)||[])[1]||'';sec[id]=(sub?'<p class="p1m p1sub">'+sub+'</p>':'')+q.slice(k)}
- head=head.replace(/<div class="p1nav">[\s\S]*?<\/div><span class="p1sp">/,'<span class="p1sp">').replace(/<span class="p1pr"[^>]*>.*?<\/span>/,'').replace(/<button class="bt w" onclick="P1X.secs\(1\)">Open all<\/button><button class="bt w" onclick="P1X.secs\(0\)">Close all<\/button>/,'');
+ head=head.replace('onclick="print()">🖨 Print</button>','onclick="P1X.print()">🖨 Print</button><button class="bt w" onclick="P1X.cover()">📋 Cover pack</button>').replace(/<div class="p1nav">[\s\S]*?<\/div><span class="p1sp">/,'<span class="p1sp">').replace(/<span class="p1pr"[^>]*>.*?<\/span>/,'').replace(/<button class="bt w" onclick="P1X.secs\(1\)">Open all<\/button><button class="bt w" onclick="P1X.secs\(0\)">Close all<\/button>/,'');
  var dy=ST.day>=0?ST.day:(w==WEEK?Math.max(0,Math.min(4,(new Date().getDay()+6)%7)):0);ST.day=dy;
  var dp=dayPlay(o,dy),chosen=dp.keys.map(function(k){return o.play.filter(function(p){return pkey(p)==k})[0]}).filter(Boolean);
  var tabsDay='<div class="p1dt noprint p1dtb" role="tablist">'+DSH.map(function(n,i){return '<button class="p1c'+(dy==i?' on':'')+'" role="tab" aria-selected="'+(dy==i)+'" onclick="P1X.day('+i+')">'+DNAME[i]+'</button>'}).join('')+'</div>';
@@ -4341,6 +4343,39 @@ var st2=document.createElement('style');st2.textContent=CSS2;document.head.appen
 P1X.noteTop=function(){ST.bt='';render();var el=document.getElementById('stkBox');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});var t=document.getElementById('stkN');if(t)t.focus()}};
 var CSS3='.p1qn{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;align-items:start}.p1qnr{display:flex;flex-direction:column;gap:10px}.p1qp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.p1qnl .stk{transform:none;margin:0}@media(max-width:900px){.p1qn{grid-template-columns:1fr}}';
 var st3=document.createElement('style');st3.textContent=CSS3;document.head.appendChild(st3);
+
+/* P1 printing and cover pack */
+function hasPlan(w){return !!(D[w]||PRE[w])}
+function pCell(t){return '<td>'+X(t)+'</td>'}
+function dayPrint(o,w,d){var dp=dayPlay(o,d),ch=dp.keys.map(function(k){return o.play.filter(function(p){return pkey(p)==k})[0]}).filter(Boolean);
+ var names=ch.map(function(p){return p.n.split(':')[0]}).filter(function(v,i,a){return a.indexOf(v)==i}).join(', ');
+ var tl=o.sched.map(function(r){var c=(r.c||[])[d]||'';if(r.play)c='Play: '+(names||'—');return '<tr><td class="tm">'+X(r.t)+'</td><th>'+X(r.n)+'</th>'+pCell(c)+'</tr>'}).join('');
+ var te=dayAreas(o,d).map(function(x){var a=o.areas.filter(function(z){return z.a==x.a})[0]||{li:'',wilf:[],inp:''},c=o.sce[x.a]||{};
+  var lv=SCN.map(function(m){var l=lines(c[m[0]]);if(!l.length)l=(IDEA[x.a]&&IDEA[x.a][m[0]]||[]).slice(0,2);return '<div><b>'+m[1]+'</b><ul>'+l.slice(0,3).map(function(z){return '<li>'+X(z)+'</li>'}).join('')+'</ul></div>'}).join('');
+  return '<div class="p1pt"><h4>'+X((x.ph?'Phonics: ':'')+(x.t||(AN[x.a]||x.a)))+' <small>'+X(AN[x.a]||x.a)+'</small></h4><p><b>Children will learn:</b> '+lines(a.li).slice(0,4).map(X).join('; ')+'</p>'
+  +((a.wilf&&a.wilf.length)?'<p><b>I can:</b> '+a.wilf.slice(0,3).map(X).join('; ')+'</p>':'')
+  +'<p><b>How to teach it:</b> '+lines(a.inp).slice(0,5).map(X).join(' · ')+'</p><div class="p1p3">'+lv+'</div></div>'}).join('');
+ var pl=ch.map(function(p){return '<tr><td><b>'+X(p.n)+'</b><br>'+(p.io=='in'?'Indoor':'Outdoor')+'</td><td>'+X(p.enh||p.li||'')+'</td><td>'+X(p.adult||'')+((p.qs&&p.qs.length)?'<br><i>'+p.qs.slice(0,2).map(function(q){return '“'+X(q)+'”'}).join(' ')+'</i>':'')+'</td></tr>'}).join('');
+ return '<div class="p1pd"><h2>P1 · Week '+w+' · '+DNAME[d]+'</h2><div class="sub">Tannaghmore Primary School · '+X(o.theme||'')+(o.q?' · Big question: '+X(o.q):'')+'</div>'
+  +(o.words&&o.words.length?'<p><b>Key words:</b> '+o.words.map(X).join(' · ')+'</p>':'')+(o.home?'<p><b>Home link:</b> '+X(o.home)+'</p>':'')
+  +'<h3>The day</h3><table class="p1ptb"><tbody>'+tl+'</tbody></table><h3>What I am teaching</h3>'+te
+  +'<h3>Play set-up</h3>'+(pl?'<table class="p1ptb"><thead><tr><th>Area</th><th>This week\'s enhancement</th><th>Adult role and questions</th></tr></thead><tbody>'+pl+'</tbody></table>':'<p>No play areas chosen.</p>')
+  +'<h3>Notes</h3><div class="p1pn"></div></div>'}
+P1X.print=function(m){var w=W(),o=get(w);if(m==null)m=ST.day;if(m==='w'){}else m=+m;
+ var days=m==='w'?[0,1,2,3,4]:[m];
+ modal('<div class="noprint p1prb"><b>Print P1 plan, week '+w+'</b>'+DSH.map(function(n,i){return '<button class="kpill '+(m===i?'on':'')+'" onclick="P1X.print('+i+')">'+n+'</button>'}).join('')+'<button class="kpill '+(m==='w'?'on':'')+'" onclick="P1X.print(\'w\')">Whole week</button><button class="bt y" style="margin-left:auto" onclick="print()">🖨 Print</button></div><div class="pp p1pp">'+days.map(function(d){return dayPrint(o,w,d)}).join('')+'</div>')};
+window.P1COVER=function(w,d,ed){if(!hasPlan(w))return '<p class="cr"><i>No P1 weekly plan has been written for this week yet.</i></p>';var o=get(w),dp=dayPlay(o,d),ch=dp.keys.map(function(k){return o.play.filter(function(p){return pkey(p)==k})[0]}).filter(Boolean);
+ var tl=o.sched.map(function(r){var c=(r.c||[])[d]||'';if(r.play)c='Play: '+(ch.length?ch.map(function(p){return p.n.split(':')[0]}).filter(function(v,i,a){return a.indexOf(v)==i}).join(', '):'free choice from the usual areas');return '<div class="cr"><b>'+X(r.t)+'</b>'+ed('p1t:'+w+':'+d+':'+r.n,r.n+': '+c)+'</div>'}).join('');
+ var te=dayAreas(o,d).map(function(x){var a=o.areas.filter(function(z){return z.a==x.a})[0]||{li:'',inp:''},c=o.sce[x.a]||{};var sce=SCN.map(function(m){var l=lines(c[m[0]]);if(!l.length)l=(IDEA[x.a]&&IDEA[x.a][m[0]]||[]).slice(0,1);return m[1]+': '+l.slice(0,2).join('; ')}).join('\n');
+  return '<div class="cv">'+ed('p1a:'+w+':'+d+':'+x.a+x.ph,(x.ph?'Phonics: ':'')+(x.t||(AN[x.a]||x.a)),'h4')+'<div class="cr"><b>Learning</b>'+ed('p1l:'+w+':'+x.a,lines(a.li).slice(0,3).join('; '))+'</div><div class="cr"><b>Teach</b>'+ed('p1i:'+w+':'+x.a,lines(a.inp).slice(0,3).join('\n'),'div','pre')+'</div><div class="cr"><b>Levels</b>'+ed('p1s:'+w+':'+x.a,sce,'div','pre')+'</div></div>'}).join('');
+ var pl=ch.map(function(p){return '<div class="cr"><b>'+(p.io=='in'?'In':'Out')+'</b>'+ed('p1p:'+w+':'+pkey(p),p.n+(p.enh?': '+p.enh:'')+(p.adult?'. Adult: '+p.adult:''))+'</div>'}).join('');
+ return '<div class="cv"><h4>P1 plan for '+DNAME[d]+' (week '+w+': '+X(o.theme||'')+')</h4>'+(o.q?'<div class="cr"><b>Big question</b>'+ed('p1q:'+w,o.q)+'</div>':'')+tl+'</div>'+te
+  +(pl?'<div class="cv"><h4>Play areas today</h4>'+pl+'</div>':'')
+  +'<div class="cv"><h4>Classroom routines</h4><div class="cr"><b>Routines</b>'+ed('p1r:'+w,'Register and number rhyme at 9:00. Snack and story at 11:00. Tidy-up song. Toilets and water as needed. Fire drill: line up at the door.','div','pre')+'</div><div class="cr"><b>Children who need extra help</b>'+ed('p1n:'+w,'','div','cvn')+'</div></div>'}
+var CSS4='.p1prb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.p1pp{font-size:12.5px;color:#111}.p1pd{page-break-after:always;padding-bottom:10px}.p1pd:last-child{page-break-after:auto}.p1pd h2{font-size:20px;margin:0}.p1pd h3{font-size:14px;margin:12px 0 4px;color:#046a38}.p1pd .sub{color:#555;margin-bottom:6px}.p1ptb{width:100%;border-collapse:collapse}.p1ptb th,.p1ptb td{border:1px solid #cfd8d2;padding:4px 7px;text-align:left;vertical-align:top;font-size:12px}.p1ptb thead th{background:#eef5f0}.p1pt{border-left:4px solid #046a38;padding:3px 10px;margin:6px 0}.p1pt h4{margin:0 0 2px;font-size:13.5px}.p1pt small{color:#666;font-weight:400}.p1pt p{margin:2px 0}.p1p3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.p1p3 ul{margin:2px 0 0 14px;list-style:disc}.p1pn{border:1px solid #cfd8d2;min-height:90px;border-radius:6px}';
+var st4=document.createElement('style');st4.textContent=CSS4;document.head.appendChild(st4);
+
+P1X.cover=function(){openCover(W(),ST.day)};
 
 var _r=render;render=function(){if(S.year==1&&S.mode=='week'&&!S.p1raw){_r();try{var y=scrollY;$('main').innerHTML=view();}catch(e){console.error(e)}return}_r()};
 
