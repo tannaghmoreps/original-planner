@@ -4571,7 +4571,7 @@ var LAD=[['Self-scaffolding','Observe quietly. Let the pupil plan, try and self-
 var PHASE=['Start','Teach','Practise','Review'];
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function clip(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t}
-function lessons(){var y=S.year;try{S.year=YEAR;return yrL(YEAR).filter(function(l){return l.week==WEEK})}finally{S.year=y}}
+function lessons(){var y=S.year;try{S.year=YEAR;return yrL(YEAR).filter(function(l){return l.week==WEEK&&(typeof LDAY=='undefined'||LDAY.show(l))})}finally{S.year=y}}
 function tgt(l){var s=l.subj,tp=String(l.topic||'');if(s=='num')return 'T3';if(s=='lit')return /writ|sentence|spag|spell|punctuat/i.test(tp)?'T2':'T1';return 'T4'}
 function words(l){var v=(l.vocab||[]).filter(Boolean).slice(0,4);return v}
 // ---- help generator: lesson phase x subject x PLP tags
@@ -4628,7 +4628,7 @@ function vLessons(){var L=lessons().filter(function(l){return l.subj!='outdoor'}
  +'<section class="tv-card tv-b2">'+ring(L.length?nts/L.length:0,92,10,'#046a38',nts+'/'+L.length,'')+'<b>My notes</b><span>written this week</span></section>'
  +'<section class="tv-card tv-b3">'+ring(1,92,10,'#2f9e44',String(PLP.targets.length),'')+'<b>PLP targets</b><span>T1 to T'+PLP.targets.length+'</span></section>'
  +'<section class="tv-card tv-b4"><b style="font-size:15px;color:#06301f">Linked pupil</b><div style="margin:8px 0"><span class="ca-chip ca-lock">🔒 P'+YEAR+' · '+esc(PLP.pupil)+'</span></div><span style="font-size:13px;color:#51604f">Demo. In the live version this link comes from the assistant’s sign-in.</span></section></div>';
- var left='<section class="tv-card"><div class="tv-ch"><h3>This week’s lessons</h3><small>P'+YEAR+' · tap a lesson for your help sheet</small></div><div class="tv-g2 tv-ord">'+o1.map(function(k){return box(k)}).join('')+o2.map(function(k){return box(k,'sm')}).join('')+'</div></section>'
+ var left='<section class="tv-card"><div class="tv-ch"><h3>This week’s lessons</h3><small>P'+YEAR+' · '+(typeof LDAY!='undefined'?LDAY.label():'')+' · tap a lesson for your help sheet</small></div><div class="tv-g2 tv-ord">'+o1.map(function(k){return box(k)}).join('')+o2.map(function(k){return box(k,'sm')}).join('')+'</div></section>'
  +'<section class="tv-card"><div class="tv-ch"><h3>'+esc(PLP.pupil)+': targets and weekly check</h3><small>from the pupil plan</small></div><div style="font-size:13px;color:#51604f;margin-bottom:6px">What helps most</div>'+PLP.helps.slice(0,5).map(function(x){return '<span class="ca-tag">'+esc(x)+'</span>'}).join('')+monBlock()+'</section>';
  var right=''
 right+='<section class="tv-card"><div class="tv-ch"><h3>Remember</h3></div><div style="font-size:14px;line-height:1.5">Give the least help first and wait 5 to 10 seconds. Write two or three facts for the teacher after each lesson. Pupil code only, never a name.</div><div class="ca-sf" style="margin:10px 0 0"><b>Safeguarding:</b> never write a child protection or pastoral concern in the planner. Tell the Designated Teacher for Child Protection (or Deputy) in person.</div></section>';
@@ -4703,8 +4703,22 @@ try{drawNav2()}catch(e){}
 var KEY='p_ca_class';
 function rd(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
 var D=rd();D.year=D.year==1?1:4;D.needs=D.needs||[];D.sel=D.sel||{};D.notes=D.notes||{};D.role=D.role||'one';
-var dn=new Date().getDay();D.day=(D.day!=null&&D.day>=0&&D.day<5)?D.day:(dn>=1&&dn<=5?dn-1:0);
+var dn=new Date().getDay();var TD=(dn>=1&&dn<=5?dn-1:0);D.day=(D.day!=null&&D.day>=-1&&D.day<5)?D.day:TD;if(D.role=='class'&&D.day<0)D.day=TD;
 var UI={tab:'today'};
+var DKEY='p_lesson_days',DM=null,SOLO={ict:4,wau:1,pe:3,outdoor:3};
+function dload(){try{DM=JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){DM={}}}dload();
+var DEFC={};
+function defMap(y,w){var k=y+'_'+w;if(DEFC[k])return DEFC[k];var o={},L,sy=S.year;try{S.year=y;L=yrL(y).filter(function(l){return l.week==w})}finally{S.year=sy}
+ var by={};L.forEach(function(l){(by[l.subj]=by[l.subj]||[]).push(l)});
+ Object.keys(by).forEach(function(sj){var A=by[sj].sort(function(a,b){var d=(a.ord||0)-(b.ord||0);return d||(String(a.id)<String(b.id)?-1:1)}),n=A.length;A.forEach(function(l,i){o[l.id]=n==1?(SOLO[sj]!=null?SOLO[sj]:4):Math.min(4,Math.floor(i*5/n))})});
+ return DEFC[k]=o}
+window.LDAY={of:function(l){if(DM[l.id]!=null)return DM[l.id];var m=defMap(l.year||D.year,l.week);return m[l.id]!=null?m[l.id]:4},
+ set:function(id,d){DM[id]=d;try{localStorage.setItem(DKEY,JSON.stringify(DM))}catch(e){}},
+ show:function(l){return D.day<0||LDAY.of(l)==D.day},label:function(){return D.day<0?'whole week':DAYS[dc()]}};
+window.LDAYOPEN=function(w){w=Math.max(1,Math.min(38,w||WEEK));var y=S.year,L=yrL(y).filter(function(l){return l.week==w&&l.subj!='outdoor'});var by={};L.forEach(function(l){(by[l.subj]=by[l.subj]||[]).push(l)});
+ var h='<h2>Set lesson days · P'+y+' · Week '+w+'</h2><p style="font-size:13.5px;margin:4px 0 10px">Choose the day you will teach each lesson. Classroom assistants linked to your class see these days automatically. The days start as a suggestion (Literacy and Numeracy spread across the week), so change any that differ from your timetable.</p>'
+ +['lit','num','ict','wau','pe'].concat(Object.keys(by).filter(function(k){return ['lit','num','ict','wau','pe'].indexOf(k)<0})).filter(function(k){return by[k]}).map(function(k){return '<div style="margin:10px 0 2px;font-weight:800">'+esc(sm(k).n)+'</div>'+by[k].map(function(l){var d=LDAY.of(l);return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #e3e9e3;padding:6px 0"><span style="flex:1;min-width:200px;font-size:14px">'+esc(clip(l.topic,100))+'</span><span style="display:flex;gap:4px">'+DAYS.map(function(n,i){return '<button class="cs-b'+(d==i?' on':'')+'" style="padding:5px 10px;min-height:36px" onclick="LDAY.set(\''+l.id+'\','+i+');LDAYOPEN('+w+')">'+n.slice(0,3)+'</button>'}).join('')+'</span></div>'}).join('')}).join('');
+ try{modal('<style>'+CSS+'</style>'+h)}catch(e){}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function clip(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t}
@@ -4819,7 +4833,8 @@ var NK={};N.forEach(function(n){NK[n.k]=n});
 var SUBJC={ict:'#1d7a8c',lit:'#6f55c0',num:'#c27a00',pe:'#2a8a3e',wau:'#8a5a2b'},SUBJN={ict:'ICT',lit:'Literacy',num:'Numeracy',pe:'PE',wau:'World Around Us'};
 function sm(k){var c=typeof SJC!='undefined'&&SJC[k],n=typeof SJN!='undefined'&&SJN[k],e=typeof SJE!='undefined'&&SJE[k];return{c:c||SUBJC[k]||'#0b5a36',n:n||SUBJN[k]||k,e:e||''}}
 function wk(){return typeof WEEK!='undefined'?WEEK:13}
-function lessons(){var y=S.year;try{S.year=D.year;return yrL(D.year).filter(function(l){return l.week==wk()&&l.subj!='outdoor'})}finally{S.year=y}}
+function lessons(){var y=S.year;try{S.year=D.year;return yrL(D.year).filter(function(l){return l.week==wk()&&l.subj!='outdoor'&&LDAY.of(l)==dc()})}finally{S.year=y}}
+function dc(){return D.day<0?(new Date().getDay()>=1&&new Date().getDay()<=5?new Date().getDay()-1:0):D.day}
 function sk(){return 'W'+wk()+'D'+D.day+'Y'+D.year}
 function selIds(){return D.sel[sk()]||[]}
 function kw(l){var v=(l.vocab||[]).filter(Boolean).slice(0,3);return v.length?v.join(', '):'the key words in the success criteria'}
@@ -4837,17 +4852,15 @@ var CSS='.cs-sw{display:flex;flex-wrap:wrap;gap:6px;background:#e9efe9;border-ra
 +'.cs-hv{background:linear-gradient(135deg,#046a38,#0b8a4a);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0}.cs-hv h3{margin:0 0 6px;font-size:17px;color:#fff}.cs-hv ul{margin:4px 0 0;padding-left:20px}.cs-hv li{margin:3px 0;font-size:14px}@media print{.cs-sw,.cs-row .cs-b,.noprint{display:none!important}}';
 var PROF=[['P1','One-to-one',1,'one'],['P1','Class',1,'class'],['P4','One-to-one',4,'one'],['P4','Class',4,'class']];
 function pi(){for(var i=0;i<4;i++)if(PROF[i][2]==D.year&&PROF[i][3]==D.role)return i;return 2}
-function sw(){var i0=pi();return '<div class="cs-sw noprint" role="tablist" aria-label="Demo assistant accounts">'+PROF.map(function(q,i){return '<button class="'+(i==i0?'on':'')+'" onclick="CAC.prof('+i+')">'+q[0]+' · '+q[1]+'<small>'+(q[3]=='one'?'one pupil with a plan':'children across the class')+'</small></button>'}).join('')+'</div><div class="noprint" style="font-size:13px;color:#51604f;margin:-4px 0 10px"><b>Demo accounts.</b> Each assistant is linked to a teacher and sees that teacher\u2019s lessons for the week. In the live version the school sets the link and the assistant signs in. <span class="ca-chip ca-lock" style="margin-left:4px">🔒 Assigned to: P'+D.year+' class teacher (demo)</span></div>'}
+function dayRow(){return '<div class="cs-row noprint" style="margin:0 0 8px"><b>Day</b>'+DAYS.map(function(d,i){return '<button class="cs-b '+(D.day==i?'on':'')+'" onclick="CAC.day('+i+')">'+d.slice(0,3)+'</button>'}).join('')+(D.role=='one'?'<button class="cs-b '+(D.day<0?'on':'')+'" onclick="CAC.day(-1)">Whole week</button>':'')+'<span style="font-size:13px;color:#51604f">Week '+wk()+' · from the teacher\u2019s lesson plan</span></div>'}
+function sw(){var i0=pi();return '<div class="cs-sw noprint" role="tablist" aria-label="Demo assistant accounts">'+PROF.map(function(q,i){return '<button class="'+(i==i0?'on':'')+'" onclick="CAC.prof('+i+')">'+q[0]+' · '+q[1]+'<small>'+(q[3]=='one'?'one pupil with a plan':'children across the class')+'</small></button>'}).join('')+'</div>'+dayRow()+'<div class="noprint" style="font-size:13px;color:#51604f;margin:-4px 0 10px"><b>Demo accounts.</b> Each assistant is linked to a teacher and sees that teacher\u2019s lessons for the week. In the live version the school sets the link and the assistant signs in. <span class="ca-chip ca-lock" style="margin-left:4px">🔒 Assigned to: P'+D.year+' class teacher (demo)</span></div>'}
 function swOLD(){return '<div class="cs-sw noprint" role="tablist"><button class="'+(D.role=='one'?'on':'')+'" onclick="CAC.role(\'one\')">One-to-one support<small>for one pupil with a plan</small></button><button class="'+(D.role=='class'?'on':'')+'" onclick="CAC.role(\'class\')">Class support<small>helping children across the class</small></button></div>'}
 function sfBanner(){return '<div class="ca-sf noprint"><b>Safeguarding:</b> never write a child protection or pastoral concern in the planner. Tell the Designated Teacher for Child Protection (or Deputy) in person. Use general statements only. Do not type pupil names.</div>'}
 function tabs(){var T=[['today','Today'],['cards','Prompt cards'],['sources','Sources']];return '<div class="ca-tabs noprint">'+T.map(function(t){return '<button class="'+(UI.tab==t[0]?'on':'')+'" onclick="CAC.tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'}
-function picker(L){var yrs=[1,2,3,4,5,6,7];
- var h='<div class="ca-card noprint"><h3 style="margin:0 0 4px">1. Which day?</h3><div style="font-size:13.5px;margin:2px 0 4px"><b>Class:</b> P'+D.year+' (the assigned teacher\u2019s class)</div><div class="cs-row"><b>Day</b>'+DAYS.map(function(d,i){return '<button class="cs-b '+(D.day==i?'on':'')+'" onclick="CAC.day('+i+')">'+d.slice(0,3)+'</button>'}).join('')+'<span style="font-size:12.5px;color:#51604f">Week '+wk()+'</span></div></div>';
- var ids=selIds();
- h+='<div class="ca-card noprint"><h3 style="margin:0 0 4px">2. This week\u2019s lessons from the teacher. Which are on '+DAYS[D.day]+'?</h3><div style="font-size:13px;color:#51604f;margin-bottom:6px">Tick the lessons from the teacher\'s plan. The planner plans by week, so check your class timetable.</div>'
- +'<div class="cs-row"><button class="cs-b" onclick="CAC.all(\'lit\')">+ Literacy</button><button class="cs-b" onclick="CAC.all(\'num\')">+ Numeracy</button><button class="cs-b" onclick="CAC.all(\'*\')">Select all</button><button class="cs-b" onclick="CAC.all(\'\')">Clear</button></div>'
- +(L.length?ord(L).map(function(l){var m=sm(l.subj),on=ids.indexOf(l.id)>=0;return '<label class="cs-lc '+(on?'on':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="CAC.tick(\''+l.id+'\',this.checked)"><span><em style="background:'+m.c+'">'+esc(m.n)+'</em>'+esc(clip(l.topic,110))+'</span></label>'}).join(''):'<p style="margin:6px 0">No lessons found for P'+D.year+' in week '+wk()+'.</p>')+'</div>';
- h+='<div class="ca-card noprint"><h3 style="margin:0 0 4px">3. Which of these describe the children you are helping?</h3><div style="font-size:13px;color:#51604f">Tick all that apply to the group. These are general statements, not pupil records.</div>'
+function picker(L){
+ var h='<div class="ca-card noprint"><h3 style="margin:0 0 4px">1. '+DAYS[dc()]+': the lessons your teacher has planned</h3><div style="font-size:13px;color:#51604f;margin-bottom:6px">P'+D.year+' class teacher (demo) · week '+wk()+'. You do not need to choose. The teacher sets the day for each lesson.</div>'
+ +(L.length?ord(L).map(function(l){var m=sm(l.subj);return '<div class="cs-lc on" style="cursor:default"><span><em style="background:'+m.c+'">'+esc(m.n)+'</em>'+esc(clip(l.topic,110))+'</span></div>'}).join(''):'<p style="margin:6px 0">No lessons are planned for '+DAYS[dc()]+' this week.</p>')+'</div>';
+ h+='<div class="ca-card noprint"><h3 style="margin:0 0 4px">2. Which of these describe the children you are helping?</h3><div style="font-size:13px;color:#51604f">Tick all that apply to the group. These are general statements, not pupil records.</div>'
  +G.map(function(g){return '<div class="cs-g">'+g[0]+'</div><div class="cs-row">'+N.filter(function(n){return n.g==g[1]}).map(function(n){return '<button class="cs-n '+(D.needs.indexOf(n.k)>=0?'on':'')+'" aria-pressed="'+(D.needs.indexOf(n.k)>=0)+'" onclick="CAC.need(\''+n.k+'\')">'+esc(n.l)+'</button>'}).join('')+'</div>'}).join('')
  +'<div class="cs-row" style="margin-top:10px"><button class="cs-b" onclick="CAC.clearN()">Clear statements</button></div></div>';
  return h}
@@ -4856,7 +4869,7 @@ function haveReady(sel){var seen={},out=[];D.needs.forEach(function(k){var n=NK[
  var kws={};sel.forEach(function(l){(l.vocab||[]).filter(Boolean).slice(0,3).forEach(function(v){kws[v]=1})});
  return{res:out,kw:Object.keys(kws).slice(0,12)}}
 function lessonCard(l){var m=sm(l.subj),pl=l.plan||[],n=pl.length,h='';
- h+='<div class="ca-card" style="margin-top:12px;border-left:6px solid '+m.c+'"><div style="font-size:13px;color:#51604f">'+esc(m.n)+' · P'+D.year+' · '+DAYS[D.day]+'</div><h3 style="font-size:20px;margin:4px 0 8px">'+esc(l.topic)+'</h3>'
+ h+='<div class="ca-card" style="margin-top:12px;border-left:6px solid '+m.c+'"><div style="font-size:13px;color:#51604f">'+esc(m.n)+' · P'+D.year+' · '+DAYS[dc()]+'</div><h3 style="font-size:20px;margin:4px 0 8px">'+esc(l.topic)+'</h3>'
  +'<div class="ca-two"><div><b>We are learning to (WALT)</b><div style="font-size:14.5px;margin-top:4px">'+esc(String(l.objectives||'').replace(/^We are learning to\s*/i,''))+'</div></div><div><b>Success criteria (WILF)</b><ul>'+(l.criteria||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'
  +((l.vocab||[]).filter(Boolean).length?'<div style="margin-top:8px"><b>Key words</b> <span style="font-size:12.5px;color:#51604f">say them, show them, use them when you talk</span><div style="margin-top:4px">'+(l.vocab||[]).filter(Boolean).slice(0,6).map(function(v){return '<span class="ca-tag y">'+esc(v)+'</span>'}).join('')+'</div></div>':'')+'</div>';
  if(D.year<3)h+='<div class="cs-pl" style="margin:8px 0;padding:8px 12px"><b>Foundation Stage:</b> watch, wait and wonder before you step in. Join the play at eye level and follow the child\u2019s idea. <span class="cs-sr PLAY" title="'+esc(SRCN.PLAY)+'">PLAY</span></div>';
@@ -4867,12 +4880,12 @@ function lessonCard(l){var m=sm(l.subj),pl=l.plan||[],n=pl.length,h='';
  if(l.support||l.extension)h+='<div class="ca-card"><h3 style="margin:0 0 6px">The teacher\'s own support and extension</h3>'+(l.support?'<div style="margin-bottom:6px"><b>Support:</b> '+esc(clip(l.support,320))+' <span class="cs-sr PLAN">PLAN</span></div>':'')+(l.extension?'<div><b>Extension:</b> '+esc(clip(l.extension,320))+' <span class="cs-sr PLAN">PLAN</span></div>':'')+'</div>';
  h+='<div class="ca-card"><h3 style="margin:0 0 4px">Note for the teacher</h3><p style="margin:0 0 6px;font-size:13px;color:#51604f">Two or three facts, such as which ideas worked. Never a pupil name.</p><textarea class="ca-in" rows="2" maxlength="400" oninput="CAC.note(\''+l.id+'\',this.value)" placeholder="Word mat helped with the key words. Counters worked better than the number line.">'+esc(D.notes[l.id]||'')+'</textarea></div>';
  return h}
-function vToday(){var L=lessons(),ids=selIds(),sel=L.filter(function(l){return ids.indexOf(l.id)>=0});
+function vToday(){var L=lessons(),sel=L;
  var h=sfBanner()+picker(L);
- if(!sel.length)return h+'<div class="ca-card"><b>Choose at least one lesson above and the ideas will appear here.</b></div>';
+ if(!sel.length)return h+'<div class="ca-card"><b>No lessons planned for '+DAYS[dc()]+'.</b> Choose another day, or ask the teacher to set the lesson days.</div>';
  if(!D.needs.length)h+='<div class="ca-card"><b>Now tick one or more statements about the children you are helping.</b> The ideas will appear for each lesson.</div>';
  var hr=haveReady(sel);
- h+='<div class="cs-hv"><h3>Before the lesson: get ready for '+DAYS[D.day]+'</h3><div style="font-size:13.5px;opacity:.92">Ideas below are for: '+(D.needs.length?D.needs.map(function(k){return NK[k].l}).join(' · '):'the group you choose')+'.</div>'
+ h+='<div class="cs-hv"><h3>Before the lesson: get ready for '+DAYS[dc()]+'</h3><div style="font-size:13.5px;opacity:.92">Ideas below are for: '+(D.needs.length?D.needs.map(function(k){return NK[k].l}).join(' · '):'the group you choose')+'.</div>'
   +(hr.res.length?'<div style="margin-top:8px"><b>Have ready</b><ul>'+hr.res.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')
   +(hr.kw.length?'<div style="margin-top:8px"><b>Key words to practise first</b><div style="margin-top:4px">'+hr.kw.map(function(v){return '<span class="ca-tag y" style="color:#06301f">'+esc(v)+'</span>'}).join('')+'</div></div>':'')
   +'<div style="margin-top:10px" class="noprint"><button class="ca-btn y" onclick="window.print()">Print today\'s support sheet</button></div></div>';
@@ -4887,12 +4900,13 @@ var SRC=[['EEF: Deployment of Teaching Assistants guidance','Teaching assistants
 ['Education Authority: Learning Through Play in the Foundation Stage, webinar 2','The role of the adult in facilitating purposeful play. Used for the P1 and P2 prompt cards.',''],
 ['This planner: the teacher\'s own lesson plans','The aims, success criteria, key words, support and extension tasks, and the "classroom assistant" lines come straight from the lesson plan for the day, so the help always matches what the teacher is teaching. Tagged PLAN.','']];
 function vSrc(){return '<div class="ca-card"><h3>Where the ideas come from</h3><p style="font-size:14px;margin:0 0 8px">Tags on each idea: <span class="cs-sr EEF">EEF</span> scaffolding and TA guidance · <span class="cs-sr LIT">LIT</span> NI Literacy Guidelines · <span class="cs-sr PLAN">PLAN</span> the teacher\'s lesson plan · <span class="cs-sr PLAY">PLAY</span> Learning Through Play.</p>'+SRC.map(function(s){return '<div class="ca-tg"><b>'+(s[2]?'<a href="'+s[2]+'" target="_blank" rel="noopener" style="color:#0b5a36;text-decoration:underline">'+esc(s[0])+'</a>':esc(s[0]))+'</b><div style="font-size:14px;margin-top:2px">'+esc(s[1])+'</div></div>'}).join('')+'<p style="font-size:13px;color:#51604f;margin:8px 0 0">The statements are general prompts, not diagnoses. The class teacher decides which ideas suit which children, and any pupil with a plan (PLP) is supported through the One-to-one section. Safeguarding concerns are never recorded in the planner.</p></div>'}
-var BASE='';function view(){var V={today:vToday,cards:vCards,sources:vSrc}[UI.tab]||vToday;return '<style>'+BASE+CSS+'</style><div id="caRoot">'+sw()+'<div class="noprint" style="display:flex;justify-content:flex-end;margin-bottom:6px"><span class="ca-chip ca-lock">👥 Class support · P'+D.year+' · '+DAYS[D.day]+'</span></div>'+tabs()+V()+'</div>'}
-window.CAC={prof:function(i){var q=PROF[i];D.role=q[3];D.year=q[2];save();try{CA.profile(q[2])}catch(e){}render()},role:function(r){D.role=r;save();render()},tab:function(t){UI.tab=t;render()},year:function(y){D.year=y;save();render()},day:function(d){D.day=d;save();render()},
+var BASE='';function view(){var V={today:vToday,cards:vCards,sources:vSrc}[UI.tab]||vToday;return '<style>'+BASE+CSS+'</style><div id="caRoot">'+sw()+'<div class="noprint" style="display:flex;justify-content:flex-end;margin-bottom:6px"><span class="ca-chip ca-lock">👥 Class support · P'+D.year+' · '+DAYS[dc()]+'</span></div>'+tabs()+V()+'</div>'}
+window.CAC={prof:function(i){var q=PROF[i];D.role=q[3];D.year=q[2];if(D.role=='class'&&D.day<0)D.day=dc();save();try{CA.profile(q[2])}catch(e){}render()},role:function(r){D.role=r;save();render()},tab:function(t){UI.tab=t;render()},year:function(y){D.year=y;save();render()},day:function(d){D.day=d;save();render()},
  tick:function(id,v){var k=sk(),a=(D.sel[k]||[]).filter(function(x){return x!=id});if(v)a.push(id);D.sel[k]=a;save();render()},
  all:function(s){var k=sk(),L=lessons();D.sel[k]=s==''?[]:L.filter(function(l){return s=='*'||l.subj==s}).map(function(l){return l.id}).concat(s=='*'?[]:(D.sel[k]||[]).filter(function(id){return !L.some(function(l){return l.id==id&&l.subj==s})}));save();render()},
  need:function(k){var i=D.needs.indexOf(k);if(i>=0)D.needs.splice(i,1);else D.needs.push(k);save();render()},clearN:function(){D.needs=[];save();render()},note:function(id,v){D.notes[id]=v;save()}};
-var _p=render;render=function(){var y=window.scrollY;_p();if(S.mode!='ca')return;var M=document.getElementById('main');if(!M)return;
+var _p=render;render=function(){var y=window.scrollY;_p();if(S.mode=='week'&&S.year>1){try{var b=document.querySelector('#main .noprint');if(b&&!document.getElementById('ldBtn'))b.insertAdjacentHTML('beforeend','<button id="ldBtn" class="bt w" onclick="LDAYOPEN(S.vw||WEEK)">📅 Set lesson days</button>')}catch(e){}}
+if(S.mode!='ca')return;var M=document.getElementById('main');if(!M)return;
  if(D.role=='class'){var st=M.querySelector('style');BASE=st?st.textContent:BASE;M.innerHTML=view();try{var h=document.querySelector('#hero h1');if(h){h.innerHTML='Classroom <em>assistant</em>';var s2=h.parentElement&&h.parentElement.querySelector('small');if(s2)s2.textContent='Class support · Primary '+D.year}}catch(e){}}
  else{var r=document.getElementById('caRoot');if(r)r.insertAdjacentHTML('afterbegin','<style>'+CSS+'</style>'+sw())}
  try{window.scrollTo(0,y)}catch(e){}};
