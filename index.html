@@ -4282,6 +4282,16 @@ function picker(o,d,keys){var gr=['in','out'].map(function(io){var l=o.play.filt
  return '<div class="p1pk"><h5>'+(io=='in'?'Indoor':'Outdoor')+'</h5><div class="p1pkl">'+l.map(function(p){var k=pkey(p),on=keys.indexOf(k)>=0;return '<button class="p1pcb'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="P1X.dpt('+d+',\''+X(k).replace(/'/g,"\\'")+'\')">'+(on?'✓ ':'')+X(p.n)+'</button>'}).join('')+'</div></div>'}).join('');
  return '<div class="gl p1pick noprint"><p class="p1m" style="margin:0 0 8px">Tap to add or remove play areas for <b>'+DNAME[d]+'</b>. The same area can be used on any day.</p>'+gr
  +'<div class="p1pka"><button class="bt w" onclick="P1X.dpAll('+d+')">Use this set-up all week</button><button class="bt w" onclick="P1X.dpClear('+d+')">Clear</button><button class="bt y" onclick="P1X.pick(0)">Done</button></div></div>'}
+var QP=['Counted accurately','Needed a prompt','Used a topic word','Shared and took turns','Had a great idea','Needed adult support','Worked on their own','Wants to do more'];
+function quickNotes(o,d,chosen){var g='';rowOf(o,/play/i).forEach(function(r){var m=/Focus group ([ABC])/.exec((r.c||[])[d]||'');if(m)g=m[1]});
+ var ar=chosen.map(function(p){return p.n.split(':')[0]}).filter(function(v,i,a){return a.indexOf(v)==i});
+ return '<div class="p1qn noprint"><div class="p1qnl">'+(typeof stkSticky=='function'?stkSticky():'')+'</div><div class="p1qnr">'
+  +(g?'<div class="gl"><b>Observing today: Group '+g+'</b><p class="p1m" style="margin:4px 0 8px">Use the child numbers from your own records for this group.</p><button class="bt w" onclick="P1X.grp(\''+g+'\')">Record against this week\'s focuses</button></div>':'')
+  +'<div class="gl"><b>Tap to add to your note</b><div class="p1qp">'+QP.map(function(q,i){return '<button class="p1pcp" onclick="P1X.qp('+i+')">'+X(q)+'</button>'}).join('')+'</div></div>'
+  +(ar.length?'<div class="gl"><b>Where did you see it?</b><div class="p1qp">'+ar.map(function(a,i){return '<button class="p1pcp" onclick="P1X.qa('+i+')">'+X(a)+'</button>'}).join('')+'</div></div>':'')
+  +'<p class="p1m">Notes use the child\'s number only, are saved in this browser, and also show on the Today page.</p></div></div>'}
+P1X.qp=function(i){var t=document.getElementById('stkT');if(!t)return;t.value=(t.value?t.value.replace(/\s*$/,'')+'. ':'')+QP[i];if(window.stkIn)stkIn();t.focus()};
+P1X.qa=function(i){var o=get(W()),d=ST.day,ar=dayPlay(o,d).keys.map(function(k){return o.play.filter(function(p){return pkey(p)==k})[0]}).filter(Boolean).map(function(p){return p.n.split(':')[0]}).filter(function(v,j,a){return a.indexOf(v)==j}),t=document.getElementById('stkT');if(!t||!ar[i])return;t.value='At '+ar[i]+': '+t.value;if(window.stkIn)stkIn();t.focus()};
 function P1V(h,o,w,e){
  var parts=h.split('<div class="p1h" id="p1-'),head=parts[0],sec={};
  for(var i=1;i<parts.length;i++){var q=parts[i],id=q.slice(0,q.indexOf('"')),k=q.indexOf('</div>')+6,hd=q.slice(0,k),sub=(/<small>(.*?)<\/small>/.exec(hd)||[])[1]||'';sec[id]=(sub?'<p class="p1m p1sub">'+sub+'</p>':'')+q.slice(k)}
@@ -4298,10 +4308,11 @@ function P1V(h,o,w,e){
   +'<button class="bt y noprint" onclick="P1X.pick('+(ST.pk?0:1)+')">'+(ST.pk?'Done':'Choose play areas')+'</button></div>'
   +(dp.sug&&!ST.pk?'<p class="p1m noprint">Suggested from today\'s teaching. Choose play areas to change them.</p>':'')
   +(ST.pk?picker(o,dy,dp.keys):'')
-  +'<div class="p1pg">'+chosen.map(function(p){return playCard(p,pkey(p).replace(/\W/g,'_'))}).join('')+'</div></section>';
+  +'<div class="p1pg">'+chosen.map(function(p){return playCard(p,pkey(p).replace(/\W/g,'_'))}).join('')+'</div>'
+  +'<h3 class="p1dh">Observe: quick notes</h3>'+quickNotes(o,dy,chosen)+'</section>';
  var bt=ST.bt&&sec[ST.bt]?ST.bt:'';
  var tabs='<section class="p1bt" id="p1-tabs"><h3 class="noprint">More detail and records</h3><div class="p1dt noprint p1tabs" role="tablist">'+TABS.map(function(t){return '<button class="p1c'+(bt==t[0]?' on':'')+'" role="tab" aria-selected="'+(bt==t[0])+'" onclick="P1X.tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'
-  +(bt?'<div class="p1tp" id="p1-'+bt+'">'+(bt=='sc'?sec.sc.replace(/data-day="[^"]*"/,'data-day="all"').replace(/<div class="p1dt noprint">[\s\S]*?<\/div>/,''):sec[bt])+'</div>':'<p class="p1m noprint">Pick a tab for the full week timetable, learning intentions, ideas for support and extension, the play library, adult roles, observations and evaluation.</p>')+'</section>';
+  +(bt?'<div class="p1tp" id="p1-'+bt+'">'+(bt=='ob'?'<div class="gl noprint" style="margin-bottom:10px"><b>Quick notes</b><p class="p1m" style="margin:4px 0 8px">The yellow sticky note on each day\'s page is the fastest way to record what you see.</p><button class="bt y" onclick="P1X.noteTop()">Take a quick note</button></div>'+sec.ob:bt=='sc'?sec.sc.replace(/data-day="[^"]*"/,'data-day="all"').replace(/<div class="p1dt noprint">[\s\S]*?<\/div>/,''):sec[bt])+'</div>':'<p class="p1m noprint">Pick a tab for the full week timetable, learning intentions, ideas for support and extension, the play library, adult roles, observations and evaluation.</p>')+'</section>';
  return head+day+tabs+'</div>'}
 P1X.day=function(i){ST.day=i;ST.pk=0;keep()};
 P1X.pick=function(v){ST.pk=v;keep()};
@@ -4326,6 +4337,10 @@ var CSS2='.p1dtb{margin:0 0 12px}.p1tabs{margin:6px 0 10px}.p1day{margin-top:10p
 +'@media(max-width:900px){.p1lvls{grid-template-columns:1fr}.p1tl li{grid-template-columns:56px 1fr}.p1tl li span:last-child{grid-column:1/-1}}'
 +'@media print{.p1bt,.p1dtb,.p1pick{display:none!important}.p1tc,.p1pc{break-inside:avoid}}';
 var st2=document.createElement('style');st2.textContent=CSS2;document.head.appendChild(st2);
+
+P1X.noteTop=function(){ST.bt='';render();var el=document.getElementById('stkBox');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});var t=document.getElementById('stkN');if(t)t.focus()}};
+var CSS3='.p1qn{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;align-items:start}.p1qnr{display:flex;flex-direction:column;gap:10px}.p1qp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.p1qnl .stk{transform:none;margin:0}@media(max-width:900px){.p1qn{grid-template-columns:1fr}}';
+var st3=document.createElement('style');st3.textContent=CSS3;document.head.appendChild(st3);
 
 var _r=render;render=function(){if(S.year==1&&S.mode=='week'&&!S.p1raw){_r();try{var y=scrollY;$('main').innerHTML=view();}catch(e){console.error(e)}return}_r()};
 
