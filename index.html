@@ -4242,7 +4242,7 @@ function lookFor(p){var L=null;LOOK.some(function(x){if(x[0].test(p.n)){L=x;retu
 /* P1_DAY: one plan per day, choose the play set-up for each day, merged teaching card with support/core/extend, detail in tabs */
 function W2(){return Math.max(1,Math.min(38,S.vw||WEEK))}
 var DNAME=['Monday','Tuesday','Wednesday','Thursday','Friday'],DSH=['Mon','Tue','Wed','Thu','Fri'];
-var TABS=[['sc','Week timetable'],['te','Learning intentions'],['su','Support and extend ideas'],['pl','Play library'],['ad','Adults'],['ob','Observe'],['ev','Evaluate and review']];
+var TABS=[['sc','Week timetable'],['te','Learning intentions'],['su','Support and extend ideas'],['pl','Play library'],['ad','Adults'],['ev','Evaluate and review']];
 function pkey(p){return p.io+'|'+p.n}
 function areaOfText(t){t=String(t||'');
  if(/numer|count|number|shape|sort|measure|pattern|triang|weigh|add|tally|compar/i.test(t))return 'Numeracy';
@@ -4294,6 +4294,20 @@ function quickNotes(o,d,chosen){var g='';rowOf(o,/play/i).forEach(function(r){va
   +'<p class="p1m">Notes use the child\'s number only, are saved in this browser, and also show on the Today page.</p></div></div>'}
 P1X.qp=function(i){var t=document.getElementById('stkT');if(!t)return;t.value=(t.value?t.value.replace(/\s*$/,'')+'. ':'')+QP[i];if(window.stkIn)stkIn();t.focus()};
 P1X.qa=function(i){var o=get(W()),d=ST.day,ar=dayPlay(o,d).keys.map(function(k){return o.play.filter(function(p){return pkey(p)==k})[0]}).filter(Boolean).map(function(p){return p.n.split(':')[0]}).filter(function(v,j,a){return a.indexOf(v)==j}),t=document.getElementById('stkT');if(!t||!ar[i])return;t.value='At '+ar[i]+': '+t.value;if(window.stkIn)stkIn();t.focus()};
+function observeSec(o,d,chosen,sec,w){var v=ST.obv||'q',g='';rowOf(o,/play/i).forEach(function(r){var m=/Focus group ([ABC])/.exec((r.c||[])[d]||'');if(m)g=m[1]});
+ var VT=[['q','✏️','Quick note','Child number and a short note'],['n','⭐','Notable moments','Class-level moments with tags'],['f','🎯','Planned focuses','Record against this week\'s look-fors']];
+ var gr=['A','B','C'].map(function(x){return '<button class="p1gb'+(ST.grp==x?' on':'')+'" onclick="P1X.grp(\''+x+'\')" aria-pressed="'+(ST.grp==x)+'"><b>Group '+x+'</b><small>'+(g==x?'Observing today':'')+'</small></button>'}).join('');
+ var body;
+ if(v=='q')body=quickNotes(o,d,chosen);
+ else{var b=sec.ob||'';b=b.replace(/<div class="p1gr noprint">[\s\S]*?<\/div>/,'').replace(/<div class="p1sg noprint" style="margin:0 0 8px">[\s\S]*?<\/div>/,'');body='<div class="p1obw">'+b+'</div>'}
+ return '<div class="p1obs" id="p1-obs"><div class="p1obh"><div><h3>Observe</h3><p>Keep this open while the children play. Child numbers only, never names.</p></div>'
+  +(v=='q'?'':'<div class="p1gs noprint"><span>Group</span>'+gr+'</div>')+'</div>'
+  +'<div class="p1ovt noprint" role="tablist">'+VT.map(function(t){return '<button role="tab" aria-selected="'+(v==t[0])+'" class="'+(v==t[0]?'on':'')+'" onclick="P1X.obv(\''+t[0]+'\')"><span>'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join('')+'</div>'
+  +'<div class="p1obb">'+body+'</div></div>'}
+P1X.obv=function(v){ST.obv=v;if(v=='n'||v=='f')ST.obt=v;keep()};
+P1X.ot=function(t){ST.obt=t;ST.obv=t;keep()};
+P1X.grp=function(g){ST.grp=g;if(ST.obv!='n')ST.obv='f';ST.obt=ST.obv;keep();var el=document.getElementById('p1-obs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+P1X.focus=P1X.grp;P1X.focusObs=function(){ST.obv='f';ST.obt='f';keep();var el=document.getElementById('p1-obs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
 function P1V(h,o,w,e){
  var parts=h.split('<div class="p1h" id="p1-'),head=parts[0],sec={};
  for(var i=1;i<parts.length;i++){var q=parts[i],id=q.slice(0,q.indexOf('"')),k=q.indexOf('</div>')+6,hd=q.slice(0,k),sub=(/<small>(.*?)<\/small>/.exec(hd)||[])[1]||'';sec[id]=(sub?'<p class="p1m p1sub">'+sub+'</p>':'')+q.slice(k)}
@@ -4311,10 +4325,10 @@ function P1V(h,o,w,e){
   +(dp.sug&&!ST.pk?'<p class="p1m noprint">Suggested from today\'s teaching. Choose play areas to change them.</p>':'')
   +(ST.pk?picker(o,dy,dp.keys):'')
   +'<div class="p1pg">'+chosen.map(function(p){return playCard(p,pkey(p).replace(/\W/g,'_'))}).join('')+'</div>'
-  +'<h3 class="p1dh">Observe: quick notes</h3>'+quickNotes(o,dy,chosen)+'</section>';
+  +observeSec(o,dy,chosen,sec,w)+'</section>';
  var bt=ST.bt&&sec[ST.bt]?ST.bt:'';
  var tabs='<section class="p1bt" id="p1-tabs"><h3 class="noprint">More detail and records</h3><div class="p1dt noprint p1tabs" role="tablist">'+TABS.map(function(t){return '<button class="p1c'+(bt==t[0]?' on':'')+'" role="tab" aria-selected="'+(bt==t[0])+'" onclick="P1X.tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'
-  +(bt?'<div class="p1tp" id="p1-'+bt+'">'+(bt=='ob'?'<div class="gl noprint" style="margin-bottom:10px"><b>Quick notes</b><p class="p1m" style="margin:4px 0 8px">The yellow sticky note on each day\'s page is the fastest way to record what you see.</p><button class="bt y" onclick="P1X.noteTop()">Take a quick note</button></div>'+sec.ob:bt=='sc'?sec.sc.replace(/data-day="[^"]*"/,'data-day="all"').replace(/<div class="p1dt noprint">[\s\S]*?<\/div>/,''):sec[bt])+'</div>':'<p class="p1m noprint">Pick a tab for the full week timetable, learning intentions, ideas for support and extension, the play library, adult roles, observations and evaluation.</p>')+'</section>';
+  +(bt?'<div class="p1tp" id="p1-'+bt+'">'+(bt=='sc'?sec.sc.replace(/data-day="[^"]*"/,'data-day="all"').replace(/<div class="p1dt noprint">[\s\S]*?<\/div>/,''):sec[bt])+'</div>':'<p class="p1m noprint">Pick a tab for the full week timetable, learning intentions, ideas for support and extension, the play library, adult roles, observations and evaluation.</p>')+'</section>';
  return head+day+tabs+'</div>'}
 P1X.day=function(i){ST.day=i;ST.pk=0;keep()};
 P1X.pick=function(v){ST.pk=v;keep()};
@@ -4324,7 +4338,7 @@ P1X.dpt=function(d,k){dpSet(function(o,d,cur){var i=cur.indexOf(k);if(i>=0)cur.s
 P1X.dpAll=function(d){dpSet(function(o,d,cur){for(var i=0;i<5;i++)o.dp[i]=cur.slice()})};
 P1X.dpClear=function(d){dpSet(function(o,d){o.dp[d]=[]})};
 P1X.toPlay=function(k){var el=document.getElementById('pk-'+String(k).replace(/\W/g,'_'));if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}};
-P1X.go=function(id){if(id=='pl'||id=='ob'||id=='ad'||id=='ev'||id=='su'||id=='te'||id=='sc'){ST.bt=id;render();var el=document.getElementById('p1-tabs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}};
+P1X.go=function(id){if(id=='ob'){var el0=document.getElementById('p1-obs');if(el0)el0.scrollIntoView({behavior:'smooth',block:'start'});return}if(id=='pl'||id=='ad'||id=='ev'||id=='su'||id=='te'||id=='sc'){ST.bt=id;render();var el=document.getElementById('p1-tabs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}};
 P1X.secs=function(){};
 var CSS2='.p1dtb{margin:0 0 12px}.p1tabs{margin:6px 0 10px}.p1day{margin-top:10px}.p1dh{font-size:18px;font-weight:800;color:var(--g9);margin:20px 0 8px}'
 +'.p1tl{padding:14px 16px}.p1tl h3{margin:0 0 8px;font-size:17px;color:var(--g9)}.p1tl ul{list-style:none;margin:0;padding:0}.p1tl li{display:grid;grid-template-columns:62px 150px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.p1tl li:first-child{border-top:0}.p1tl .tm{font-weight:800;color:var(--g6)}.p1tl li.pl{background:#fff8d1;border-radius:8px;padding-left:6px;padding-right:6px}'
@@ -4340,7 +4354,7 @@ var CSS2='.p1dtb{margin:0 0 12px}.p1tabs{margin:6px 0 10px}.p1day{margin-top:10p
 +'@media print{.p1bt,.p1dtb,.p1pick{display:none!important}.p1tc,.p1pc{break-inside:avoid}}';
 var st2=document.createElement('style');st2.textContent=CSS2;document.head.appendChild(st2);
 
-P1X.noteTop=function(){ST.bt='';render();var el=document.getElementById('stkBox');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});var t=document.getElementById('stkN');if(t)t.focus()}};
+
 var CSS3='.p1qn{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;align-items:start}.p1qnr{display:flex;flex-direction:column;gap:10px}.p1qp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.p1qnl .stk{transform:none;margin:0}@media(max-width:900px){.p1qn{grid-template-columns:1fr}}';
 var st3=document.createElement('style');st3.textContent=CSS3;document.head.appendChild(st3);
 
@@ -4376,6 +4390,17 @@ var CSS4='.p1prb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-b
 var st4=document.createElement('style');st4.textContent=CSS4;document.head.appendChild(st4);
 
 P1X.cover=function(){openCover(W(),ST.day)};
+
+var CSS5='.p1obs{background:linear-gradient(180deg,#f3faf5,#fff);border:2px solid #cfe5d6;border-radius:22px;padding:16px 18px;margin-top:8px;box-shadow:0 8px 24px rgba(6,48,31,.07)}'
++'.p1obh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.p1obh h3{margin:0;font-size:22px;color:var(--g9)}.p1obh p{margin:2px 0 0;color:var(--mut);font-size:13.5px}'
++'.p1gs{display:flex;gap:6px;align-items:center}.p1gs>span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-right:4px}.p1gb{border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 14px;cursor:pointer;min-height:48px;text-align:center}.p1gb b{display:block;color:var(--g9);font-size:14px}.p1gb small{display:block;font-size:11px;color:#046a38;font-weight:700;min-height:13px}.p1gb.on{background:#ffd60a;border-color:#ffd60a}.p1gb.on small{color:#02381e}'
++'.p1ovt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.p1ovt button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;min-height:56px}.p1ovt span{grid-row:1/3;font-size:24px}.p1ovt b{color:var(--g9);font-size:15px}.p1ovt small{color:var(--mut);font-size:12px}.p1ovt .on{background:#046a38;border-color:#046a38}.p1ovt .on b,.p1ovt .on small{color:#fff}'
++'.p1obb{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}.p1obw .gl{border:0!important;box-shadow:none!important;padding:0!important}.p1obw .p1nb>p.p1m{background:#f3faf5;border-radius:12px;padding:8px 12px}'
++'.p1obw .p1ntb{border-radius:14px;min-height:46px;padding:8px 16px;border-width:2px;font-size:14px}.p1obw .p1ntb[data-t=New]{border-color:#2563eb;color:#2563eb}.p1obw .p1ntb[data-t=Intended]{border-color:#046a38;color:#046a38}.p1obw .p1ntb[data-t=Incidental]{border-color:#b45309;color:#b45309}.p1obw .p1ntb[data-t=Beyond]{border-color:#7c3aed;color:#7c3aed}.p1obw .p1ntb[data-t=Below]{border-color:#be123c;color:#be123c}.p1obw .p1ntb.on{color:#fff!important}.p1obw .p1ntb[data-t=New].on{background:#2563eb}.p1obw .p1ntb[data-t=Intended].on{background:#046a38}.p1obw .p1ntb[data-t=Incidental].on{background:#b45309}.p1obw .p1ntb[data-t=Beyond].on{background:#7c3aed}.p1obw .p1ntb[data-t=Below].on{background:#be123c}'
++'.p1obw .p1nin2{grid-template-columns:1fr 1fr 1fr;gap:10px}.p1obw .p1i{border-radius:12px;min-height:44px}.p1obw .p1ni{background:#fafcfa;border:1px solid var(--line);border-left:5px solid var(--g6);border-radius:12px;padding:10px 12px;margin-top:8px}'
++'.p1obw .bt.y{min-height:46px;padding:0 22px;font-size:15px}.p1obw .p1ob{background:#fafcfa;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}'
++'.p1qn{grid-template-columns:minmax(260px,330px) 1fr}@media(max-width:900px){.p1ovt{grid-template-columns:1fr}.p1obw .p1nin2{grid-template-columns:1fr}.p1gs{flex-wrap:wrap}}@media print{.p1obs{display:none}}';
+var st5=document.createElement('style');st5.textContent=CSS5;document.head.appendChild(st5);
 
 var _r=render;render=function(){if(S.year==1&&S.mode=='week'&&!S.p1raw){_r();try{var y=scrollY;$('main').innerHTML=view();}catch(e){console.error(e)}return}_r()};
 
