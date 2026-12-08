@@ -4694,4 +4694,199 @@ try{drawNav2()}catch(e){}
 try{drawNav2()}catch(e){}
 })();
 </script>
+<script>/*CA_CLASS*/
+(function(){
+var KEY='p_ca_class';
+function rd(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var D=rd();D.year=D.year||4;D.needs=D.needs||[];D.sel=D.sel||{};D.notes=D.notes||{};D.role=D.role||'one';
+var dn=new Date().getDay();D.day=(D.day!=null&&D.day>=0&&D.day<5)?D.day:(dn>=1&&dn<=5?dn-1:0);
+var UI={tab:'today'};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function clip(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t}
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+var SRCN={EEF:'EEF scaffolding ladder and TA guidance',PLAN:'This lesson plan',LIT:'DE NI Literacy Guidelines',PLAY:'EA Learning Through Play'};
+// need statements: label, group, resources to have ready, ideas by phase (s start, t teach, p practise, r review), subject extras x
+var G=[['How they learn best','how'],['Attention and behaviour','att'],['Confidence and working with others','soc'],['Reading and writing','rw'],['Number','num'],['Language','lang'],['Challenge','chal']];
+var N=[
+{k:'hands',g:'how',l:'Needs hands-on learning',res:'Counters, cubes, cards, objects or props for the lesson',
+ s:['Set out the lesson resources before pupils sit down so they can handle them first.'],
+ t:['Give the pupil the real object, counters or cards to hold while the teacher explains. Ask "Show me with the…".'],
+ p:['Let the pupil build, sort or act it out first, then record it. Move from objects to a drawing to words or numbers.'],
+ r:['Ask the pupil to show you what they did with the resources and then say it in one sentence.'],
+ x:{num:{p:'Keep counters, a number line and the multiplication square in reach. Ask "How do you know?" before saying if it is right.'},lit:{t:'Use word cards, picture cards or props to act out or sort the text or sentence parts with the pupil.'},ict:{t:'Print a screenshot step card so the pupil can trace each step with a finger before using the mouse.'},pe:{p:'Demonstrate with them, hand over the equipment early and let them copy a movement before they explain it.'}}},
+{k:'visual',g:'how',l:'Visual learner',res:'Picture cards, a visual step card, coloured pens',
+ s:['Show the key words {kw} on a card with a picture or gesture.'],
+ t:['Quickly draw or colour-code what the teacher is explaining (a mini diagram, numbered steps or a timeline).'],
+ p:['Give a step card with pictures or screenshots and a tick box for each step.'],
+ r:['Let the pupil show what they learned as a labelled drawing before they talk about it.']},
+{k:'chunk',g:'how',l:'Needs instructions repeated or in small steps',res:'Small step card or mini-whiteboard',
+ s:['Ask "What are we doing first?" to check the pupil knows the plan.'],
+ t:['After the teacher gives instructions, repeat them in two or three short steps and point to each on the board.'],
+ p:['Write the two or three steps on a small card. Split the task in two with a tick box after part one.'],
+ r:['Ask the pupil to tell you the steps they followed.']},
+{k:'proc',g:'how',l:'Needs extra processing time',res:'Mini-whiteboard',
+ s:['After the teacher asks a question, count to 10 silently before you prompt.'],
+ t:['Give the question first, let the pupil rehearse the answer on a whiteboard or whisper it to you, then share.'],
+ p:['Ask "What is your plan?" and wait 5 to 10 seconds. Leave as soon as they have started.'],
+ r:['Tell the pupil the review question early so they have time to think.']},
+{k:'indep',g:'how',l:'Waits for an adult before trying',res:'Brain, Book, Buddy, Boss prompt',
+ s:['Remind the pupil of "Brain, Book, Buddy, Boss" before the task starts.'],
+ t:['Step back while the teacher explains. Only step in if they are stuck.'],
+ p:['Start at Step 1 of the scaffolding ladder: "What is your plan?" Move down the ladder only if needed. Step back once they have momentum.'],
+ r:['Ask which ladder step they needed. Aim for a lower step next time.']},
+{k:'distract',g:'att',l:'Easily distracted',res:'Clear desk, timer',
+ s:['Seat the pupil near the teacher, away from busy parts of the room, if the teacher agrees.'],
+ t:['Use a quiet agreed cue (tap the desk, point to the board) when attention drifts.'],
+ p:['Give a short, clear target: "Finish three, then show me." Keep the desk clear apart from the task.'],
+ r:['Praise a specific on-task moment: "You kept going with that even when it got tricky."']},
+{k:'move',g:'att',l:'Needs movement or short breaks',res:'Small job list (give out resources, carry a message)',
+ s:['Give the pupil a small job at the start, such as giving out the resources.'],
+ t:['Allow standing or a quiet fidget item if the teacher has agreed it.'],
+ p:['After about 20 minutes, give a short movement job and then return to the task.'],
+ r:['Agree one calm movement (stretch, walk to the board) before the next lesson.']},
+{k:'reg',g:'att',l:'Needs help to stay calm and manage feelings',res:'Feelings or traffic-light card; agreed calm space',
+ s:['Greet the pupil calmly. Use the class feelings card or traffic light to check how they are. Follow the plan the teacher has agreed.'],
+ t:['Stay close, keep your voice low and give one instruction at a time.'],
+ p:['If the pupil becomes upset, use the agreed calm space and let them return when ready. Do not push the task.'],
+ r:['End on something that went well. Tell the class teacher what helped, using the pupil code only.']},
+{k:'change',g:'att',l:'Worried by change',res:'Visual timetable',
+ s:['Tell the pupil quietly what is happening in this lesson and what comes next. Point to the visual timetable.'],
+ t:['If the teacher changes the plan, quietly say what happens now: "Now we are going to…"'],
+ p:['Give a warning two minutes before the task ends.'],
+ r:['Say what comes next after this lesson.']},
+{k:'noise',g:'att',l:'Sensitive to noise or busy rooms',res:'A quieter work space if the teacher agrees',
+ s:['Seat the pupil away from doors, sinks and noisy groups, if possible.'],
+ t:['Give the pupil a printed copy of what is on the board to read in quiet.'],
+ p:['Offer a quieter spot for the task. Agree any ear defenders with the class teacher first.'],
+ r:['Let the pupil share in a pair or with an adult rather than the whole class.']},
+{k:'conf',g:'soc',l:'Low confidence or shy about speaking',res:'Mini-whiteboard',
+ s:['Tell the pupil what the first question will be so there are no surprises. Offer "share or pass".'],
+ t:['Let the pupil tell a partner or you first, or write the answer on a whiteboard, before sharing with the class.'],
+ p:['Start with a task they can succeed at, then make it a little harder. Praise the effort and the specific thing done.'],
+ r:['Ask the pupil to choose one thing they are pleased with today.']},
+{k:'others',g:'soc',l:'Needs help working with others',res:'Role cards (reader, writer, checker)',
+ s:['Remind the pair or group of the roles and how to take turns.'],
+ t:['Model a short phrase for joining in: "Can I add something?"'],
+ p:['Give each pupil a role card. Stay near for the first few minutes and then step back.'],
+ r:['Ask each pupil to say one thing their partner did well.']},
+{k:'read',g:'rw',l:'Finds reading or decoding hard',res:'Word bank or word mat with the key words; finger or ruler for tracking',
+ s:['Pre-teach {kw}: say each word, show it with a picture or gesture and use it in a short phrase.'],
+ t:['Read the text with the pupil, tracking with a finger. Let them try the word first and prompt "Break it into chunks". Read it aloud only as the last step.'],
+ p:['Put a short word bank on the desk. Offer a shorter or larger-print text if the teacher agrees.'],
+ r:['Ask the pupil to tell you one thing from the text in their own words.'],
+ src:{s:'LIT',t:'LIT'}},
+{k:'write',g:'rw',l:'Finds it hard to organise ideas in writing',res:'Plan frame (who, what, where) and sentence starters',
+ s:['Show the pupil the plan frame they will use today.'],
+ t:['Point to the model sentence the teacher builds and ask "Which part could you use in yours?"'],
+ p:['Let the pupil say each sentence aloud first. Offer a plan frame and sentence starters, and split the task in two with a tick box after part one.'],
+ r:['Read it back together and find one capital letter and one full stop.']},
+{k:'fine',g:'rw',l:'Handwriting or fine motor difficulty',res:'Pencil grip, thicker lines, keyboard or scribe if agreed',
+ s:['Check the pupil has a comfortable seat, grip and paper before they start.'],
+ t:['Let the pupil listen and think without copying from the board. Give a printed copy if the teacher agrees.'],
+ p:['Reduce the amount of writing, not the thinking: tick, circle, label or use a keyboard for part of the task.'],
+ r:['Take a short break from writing before any final copying.']},
+{k:'spell',g:'rw',l:'Spelling or dyslexia-type difficulty',res:'Word mat with the key words',
+ s:['Put the key words {kw} on a word mat so the pupil does not need to remember how to spell them.'],
+ t:['Encourage the pupil to say the word in syllables or chunks while the teacher models.'],
+ p:['Focus on the ideas first. Let the pupil have a go at spelling, then check key words from the mat together.'],
+ r:['Choose two words to practise. Praise the ones they spelled correctly.']},
+{k:'nfacts',g:'num',l:'Finds number facts hard to recall',res:'Number square, multiplication square or fact mat',
+ s:['Put the fact mat or multiplication square on the desk before the lesson starts.'],
+ t:['Ask "Which fact helps here?" before giving a hint.'],
+ p:['Let the pupil use the mat so the facts do not block the new learning. Use counters or a number line to check.'],
+ r:['Ask the pupil to say two facts they used today.']},
+{k:'eal',g:'lang',l:'New to English or learning English as an additional language',res:'Picture cards, sentence frames, a bilingual word list if you have one',
+ s:['Pre-teach {kw} with pictures and gestures. Ask a family member or the teacher for the home-language word if useful.'],
+ t:['Use short sentences, point and gesture. Repeat the key words slowly.'],
+ p:['Give a sentence frame such as "I think… because…". Let the pupil draw and label first.'],
+ r:['Ask the pupil to point to or show the answer. Accept a word or phrase and add the rest.']},
+{k:'speech',g:'lang',l:'Needs support to explain or speak clearly',res:'Choice cards, picture prompts',
+ s:['Practise the key words {kw} together, saying them slowly.'],
+ t:['Ask a choice question first: "Is it A or B?" and then "Tell me why".'],
+ p:['Say the full sentence for the pupil to repeat. Give time and keep looking at them while they talk.'],
+ r:['Let the pupil rehearse their answer with you before sharing.']},
+{k:'extend',g:'chal',l:'Finishes quickly and needs more challenge',res:'The lesson extension task',
+ s:['Ask the pupil to predict what today will be about from the learning intention.'],
+ t:['Ask a quiet "why" or "what if" question that goes beyond the teacher\'s question.'],
+ p:['Give the lesson extension task: {ext}'],
+ r:['Ask the pupil to explain it to a partner or make up a question for the class.']}];
+var NK={};N.forEach(function(n){NK[n.k]=n});
+var SUBJC={ict:'#1d7a8c',lit:'#6f55c0',num:'#c27a00',pe:'#2a8a3e',wau:'#8a5a2b'},SUBJN={ict:'ICT',lit:'Literacy',num:'Numeracy',pe:'PE',wau:'World Around Us'};
+function sm(k){var c=typeof SJC!='undefined'&&SJC[k],n=typeof SJN!='undefined'&&SJN[k],e=typeof SJE!='undefined'&&SJE[k];return{c:c||SUBJC[k]||'#0b5a36',n:n||SUBJN[k]||k,e:e||''}}
+function wk(){return typeof WEEK!='undefined'?WEEK:13}
+function lessons(){var y=S.year;try{S.year=D.year;return yrL(D.year).filter(function(l){return l.week==wk()&&l.subj!='outdoor'})}finally{S.year=y}}
+function sk(){return 'W'+wk()+'D'+D.day+'Y'+D.year}
+function selIds(){return D.sel[sk()]||[]}
+function kw(l){var v=(l.vocab||[]).filter(Boolean).slice(0,3);return v.length?v.join(', '):'the key words in the success criteria'}
+function ext(l){var e=String(l.extension||'').replace(/\s+/g,' ').trim();return e?clip(e,170):'a harder version of the task from the lesson plan.'}
+function fill(t,l){return t.replace(/\{kw\}/g,kw(l)).replace(/\{ext\}/g,ext(l))}
+function ph(i,n){if(i==0)return 's';if(i==1)return 't';if(n<=3)return 'p';return i==n-1?'r':'p'}
+var PN={s:'Start',t:'Teach',p:'Practise',r:'Review'};
+function ideas(n,l,p){var out=[];(n[p]||[]).forEach(function(t){out.push({t:fill(t,l),s:(n.src&&n.src[p])||'EEF'})});var x=n.x&&n.x[l.subj];if(x&&x[p])out.push({t:fill(x[p],l),s:'EEF'});return out}
+function planLine(s,key){var m=String(s.p||'').match(new RegExp('Classroom assistant:\\s*([^\\n]+)'));return m?m[1].trim():''}
+function firstLine(s){var L=String(s.t||'').split('\n').filter(Boolean),pick=L.filter(function(x){return /^(I do|We do|You do|Task|Retrieve|Option A|Outcome)/.test(x)})[0]||L[0]||'';return clip(pick.replace(/^[A-Za-z ,()]{3,40}:\s*/,''),190)}
+var CSS='.cs-sw{display:flex;gap:6px;background:#e9efe9;border-radius:14px;padding:5px;margin:0 0 12px;max-width:560px}.cs-sw button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;color:#06301f;cursor:pointer;min-height:44px}.cs-sw button.on{background:#046a38;color:#fff;box-shadow:0 2px 6px rgba(4,106,56,.3)}.cs-sw small{display:block;font-weight:500;font-size:11.5px;opacity:.85}'
++'.cs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.cs-row b{font-size:13px;margin-right:4px}.cs-b{border:2px solid #cfd9cf;background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#06301f;cursor:pointer;min-height:40px}.cs-b.on{background:#ffc400;border-color:#c99700}.cs-n{border:2px solid #cfd9cf;background:#fff;border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:600;color:#06301f;cursor:pointer;text-align:left;min-height:40px}.cs-n.on{background:#e3f5e9;border-color:#046a38;color:#06301f}.cs-n.on:before{content:"✓ ";font-weight:900;color:#046a38}'
++'.cs-g{margin:10px 0 2px;font-size:12.5px;font-weight:800;color:#51604f;text-transform:uppercase;letter-spacing:.04em}.cs-lc{display:flex;gap:10px;align-items:flex-start;border:2px solid #e3e9e3;border-radius:12px;padding:9px 11px;margin:6px 0;background:#fff;cursor:pointer}.cs-lc.on{border-color:#046a38;background:#f1faf4}.cs-lc input{width:22px;height:22px;margin-top:2px}.cs-lc em{font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px}'
++'.cs-ph{border:1px solid #dfe6df;border-radius:12px;margin:8px 0;overflow:hidden;background:#fff}.cs-ph header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f1f5f1;padding:8px 12px;font-size:14px}.cs-ph .cs-t{padding:8px 12px 0;font-size:13.5px;color:#34412f}.cs-ph .cs-pl{margin:6px 12px 0;padding:6px 10px;background:#fff8d6;border-left:4px solid #ffc400;border-radius:6px;font-size:13.5px}.cs-ph ul{margin:6px 0 10px;padding:0 12px 0 28px}.cs-ph li{margin:5px 0;font-size:14.5px;line-height:1.45}.cs-nc{display:inline-block;font-size:11.5px;font-weight:800;background:#e3f5e9;color:#06512c;border-radius:6px;padding:1px 7px;margin-right:6px}.cs-sr{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;background:#eee;color:#444}.cs-sr.EEF{background:#e6efff;color:#1d4ea0}.cs-sr.LIT{background:#efe6ff;color:#5a2ea0}.cs-sr.PLAN{background:#fff1c7;color:#7a5200}.cs-sr.PLAY{background:#ffe6ef;color:#a0285a}'
++'.cs-hv{background:linear-gradient(135deg,#046a38,#0b8a4a);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0}.cs-hv h3{margin:0 0 6px;font-size:17px;color:#fff}.cs-hv ul{margin:4px 0 0;padding-left:20px}.cs-hv li{margin:3px 0;font-size:14px}@media print{.cs-sw,.cs-row .cs-b,.noprint{display:none!important}}';
+function sw(){return '<div class="cs-sw noprint" role="tablist"><button class="'+(D.role=='one'?'on':'')+'" onclick="CAC.role(\'one\')">One-to-one support<small>for one pupil with a plan</small></button><button class="'+(D.role=='class'?'on':'')+'" onclick="CAC.role(\'class\')">Class support<small>helping children across the class</small></button></div>'}
+function sfBanner(){return '<div class="ca-sf noprint"><b>Safeguarding:</b> never write a child protection or pastoral concern in the planner. Tell the Designated Teacher for Child Protection (or Deputy) in person. Use general statements only. Do not type pupil names.</div>'}
+function tabs(){var T=[['today','Today'],['cards','Prompt cards'],['sources','Sources']];return '<div class="ca-tabs noprint">'+T.map(function(t){return '<button class="'+(UI.tab==t[0]?'on':'')+'" onclick="CAC.tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'}
+function picker(L){var yrs=[1,2,3,4,5,6,7];
+ var h='<div class="ca-card noprint"><h3 style="margin:0 0 4px">1. Which class and day?</h3><div class="cs-row"><b>Class</b>'+yrs.map(function(y){return '<button class="cs-b '+(D.year==y?'on':'')+'" onclick="CAC.year('+y+')">P'+y+'</button>'}).join('')+'</div><div class="cs-row"><b>Day</b>'+DAYS.map(function(d,i){return '<button class="cs-b '+(D.day==i?'on':'')+'" onclick="CAC.day('+i+')">'+d.slice(0,3)+'</button>'}).join('')+'<span style="font-size:12.5px;color:#51604f">Week '+wk()+'</span></div></div>';
+ var ids=selIds();
+ h+='<div class="ca-card noprint"><h3 style="margin:0 0 4px">2. Which lessons is the teacher teaching on '+DAYS[D.day]+'?</h3><div style="font-size:13px;color:#51604f;margin-bottom:6px">Tick the lessons from the teacher\'s plan. The planner plans by week, so check your class timetable.</div>'
+ +'<div class="cs-row"><button class="cs-b" onclick="CAC.all(\'lit\')">+ Literacy</button><button class="cs-b" onclick="CAC.all(\'num\')">+ Numeracy</button><button class="cs-b" onclick="CAC.all(\'*\')">Select all</button><button class="cs-b" onclick="CAC.all(\'\')">Clear</button></div>'
+ +(L.length?L.map(function(l){var m=sm(l.subj),on=ids.indexOf(l.id)>=0;return '<label class="cs-lc '+(on?'on':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="CAC.tick(\''+l.id+'\',this.checked)"><span><em style="background:'+m.c+'">'+esc(m.n)+'</em>'+esc(clip(l.topic,110))+'</span></label>'}).join(''):'<p style="margin:6px 0">No lessons found for P'+D.year+' in week '+wk()+'.</p>')+'</div>';
+ h+='<div class="ca-card noprint"><h3 style="margin:0 0 4px">3. Which of these describe the children you are helping?</h3><div style="font-size:13px;color:#51604f">Tick all that apply to the group. These are general statements, not pupil records.</div>'
+ +G.map(function(g){return '<div class="cs-g">'+g[0]+'</div><div class="cs-row">'+N.filter(function(n){return n.g==g[1]}).map(function(n){return '<button class="cs-n '+(D.needs.indexOf(n.k)>=0?'on':'')+'" aria-pressed="'+(D.needs.indexOf(n.k)>=0)+'" onclick="CAC.need(\''+n.k+'\')">'+esc(n.l)+'</button>'}).join('')+'</div>'}).join('')
+ +'<div class="cs-row" style="margin-top:10px"><button class="cs-b" onclick="CAC.clearN()">Clear statements</button></div></div>';
+ return h}
+function haveReady(sel){var seen={},out=[];D.needs.forEach(function(k){var n=NK[k];if(n&&n.res&&!seen[n.res]){seen[n.res]=1;out.push(n.res)}});
+ var kws={};sel.forEach(function(l){(l.vocab||[]).filter(Boolean).slice(0,3).forEach(function(v){kws[v]=1})});
+ return{res:out,kw:Object.keys(kws).slice(0,12)}}
+function lessonCard(l){var m=sm(l.subj),pl=l.plan||[],n=pl.length,h='';
+ h+='<div class="ca-card" style="margin-top:12px;border-left:6px solid '+m.c+'"><div style="font-size:13px;color:#51604f">'+esc(m.n)+' · P'+D.year+' · '+DAYS[D.day]+'</div><h3 style="font-size:20px;margin:4px 0 8px">'+esc(l.topic)+'</h3>'
+ +'<div class="ca-two"><div><b>We are learning to (WALT)</b><div style="font-size:14.5px;margin-top:4px">'+esc(String(l.objectives||'').replace(/^We are learning to\s*/i,''))+'</div></div><div><b>Success criteria (WILF)</b><ul>'+(l.criteria||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div>'
+ +((l.vocab||[]).filter(Boolean).length?'<div style="margin-top:8px"><b>Key words</b> <span style="font-size:12.5px;color:#51604f">say them, show them, use them when you talk</span><div style="margin-top:4px">'+(l.vocab||[]).filter(Boolean).slice(0,6).map(function(v){return '<span class="ca-tag y">'+esc(v)+'</span>'}).join('')+'</div></div>':'')+'</div>';
+ pl.forEach(function(s,i){var p=ph(i,n),pln=planLine(s),items='';
+  D.needs.forEach(function(k){var nd=NK[k];if(!nd)return;ideas(nd,l,p).forEach(function(id){items+='<li><span class="cs-nc">'+esc(nd.l.replace(/^(Needs |Finds |Waits )/,''))+'</span>'+esc(id.t)+'<span class="cs-sr '+id.s+'" title="'+esc(SRCN[id.s])+'">'+id.s+'</span></li>'})});
+  h+='<div class="cs-ph"><header><b>'+(i+1)+'. '+PN[p]+'</b><span>'+(s.m?s.m+' min':'')+'</span></header><div class="cs-t"><b>Teacher is doing:</b> '+esc(firstLine(s))+'</div>'+(pln?'<div class="cs-pl"><b>The plan says for you:</b> '+esc(pln)+' <span class="cs-sr PLAN" title="'+esc(SRCN.PLAN)+'">PLAN</span></div>':'')
+  +(items?'<ul>'+items+'</ul>':'<div style="padding:8px 12px 10px;font-size:13.5px;color:#51604f">'+(D.needs.length?'No extra ideas for this part.':'Tick some statements above to see ideas for this part.')+'</div>')+'</div>'});
+ if(l.support||l.extension)h+='<div class="ca-card"><h3 style="margin:0 0 6px">The teacher\'s own support and extension</h3>'+(l.support?'<div style="margin-bottom:6px"><b>Support:</b> '+esc(clip(l.support,320))+' <span class="cs-sr PLAN">PLAN</span></div>':'')+(l.extension?'<div><b>Extension:</b> '+esc(clip(l.extension,320))+' <span class="cs-sr PLAN">PLAN</span></div>':'')+'</div>';
+ h+='<div class="ca-card"><h3 style="margin:0 0 4px">Note for the teacher</h3><p style="margin:0 0 6px;font-size:13px;color:#51604f">Two or three facts, such as which ideas worked. Never a pupil name.</p><textarea class="ca-in" rows="2" maxlength="400" oninput="CAC.note(\''+l.id+'\',this.value)" placeholder="Word mat helped with the key words. Counters worked better than the number line.">'+esc(D.notes[l.id]||'')+'</textarea></div>';
+ return h}
+function vToday(){var L=lessons(),ids=selIds(),sel=L.filter(function(l){return ids.indexOf(l.id)>=0});
+ var h=sfBanner()+picker(L);
+ if(!sel.length)return h+'<div class="ca-card"><b>Choose at least one lesson above and the ideas will appear here.</b></div>';
+ if(!D.needs.length)h+='<div class="ca-card"><b>Now tick one or more statements about the children you are helping.</b> The ideas will appear for each lesson.</div>';
+ var hr=haveReady(sel);
+ h+='<div class="cs-hv"><h3>Before the lesson: get ready for '+DAYS[D.day]+'</h3><div style="font-size:13.5px;opacity:.92">Ideas below are for: '+(D.needs.length?D.needs.map(function(k){return NK[k].l}).join(' · '):'the group you choose')+'.</div>'
+  +(hr.res.length?'<div style="margin-top:8px"><b>Have ready</b><ul>'+hr.res.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')
+  +(hr.kw.length?'<div style="margin-top:8px"><b>Key words to practise first</b><div style="margin-top:4px">'+hr.kw.map(function(v){return '<span class="ca-tag y" style="color:#06301f">'+esc(v)+'</span>'}).join('')+'</div></div>':'')
+  +'<div style="margin-top:10px" class="noprint"><button class="ca-btn y" onclick="window.print()">Print today\'s support sheet</button></div></div>';
+ return h+sel.map(lessonCard).join('')+ladStrip()}
+function ladStrip(){return '<div class="ca-card"><h3>Scaffolding ladder: give the least help first</h3><p style="margin:0 0 8px;font-size:13px;color:#51604f">Start at Step 1 and wait 5 to 10 seconds at each step. Step back once the pupil has momentum.</p><div class="ca-lad">'
+ +[['Self-scaffolding','Observe quietly. Let the pupil plan, try and self-correct.'],['Prompting','Point to their memory, the working wall or the success criteria.'],['Clueing','Give a clue or a choice, not the answer.'],['Modelling','Show one example, then let the pupil try another.'],['Correcting','Show the right answer and explain why, as a last step.']].map(function(x,i){return '<div><b>'+(i+1)+'. '+x[0]+'</b>'+esc(x[1])+'</div>'}).join('')+'</div></div>'}
+function vCards(){return sfBanner()+'<div class="ca-two"><div class="ca-card"><h3>Scaffolding ladder (P3 to P7)</h3><p style="font-size:14px">Five steps, least help first.</p><button class="ca-btn" onclick="CA.card(\'k\')">Open and print</button></div><div class="ca-card"><h3>Play prompt card (P1 and P2)</h3><p style="font-size:14px">Five steps for sustained shared thinking in play.</p><button class="ca-btn" onclick="CA.card(\'f\')">Open and print</button></div></div><div class="ca-card" style="margin-top:12px"><h3>Joining in: roles and what to say (P1 and P2)</h3><p style="font-size:14px">Seven roles, when to step in, and words to use in place of questions.</p><button class="ca-btn" onclick="CA.card(\'r\')">Open and print</button></div>'}
+var SRC=[['EEF: Deployment of Teaching Assistants guidance','Teaching assistants add to the teacher and do not replace them. The scaffolding framework (self-scaffolding, prompting, clueing, modelling, correcting) shapes the ideas tagged EEF. The ideas for each statement are practical applications of this approach to the lesson parts, not quotations.','https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/teaching-assistants'],
+['EEF: making best use of TAs, recommendation 4 (prepare TAs)','Share the plan and what to look for before the lesson. This is why the page starts with the lesson aims, key words and what to have ready.','https://educationendowmentfoundation.org.uk/courses/making-best-use-of-teaching-assistants-online-course/preparing-tas/recommendation-4-ensure-that-tas-are-fully-prepared-for-their-role-in-the-classroom'],
+['Department of Education NI: Literacy Guidelines (Eight Steps)','Used for the ideas tagged LIT on reading and decoding: support staff need training in the phonics routine, and small-group support should be at least as effective as class teaching.','https://www.education-ni.gov.uk/sites/default/files/2026-01/157718-DE%20Literacy%20Guidelines.pdf'],
+['Education Authority: Next steps on classroom support reform','The Enhanced Support Model is under consultation, so the planner supports both one-to-one assistants and assistants who help children across the whole class.','https://www.eani.org.uk/news/next-steps-on-classroom-support-reform'],
+['Education Authority: Learning Through Play in the Foundation Stage, webinar 2','The role of the adult in facilitating purposeful play. Used for the P1 and P2 prompt cards.',''],
+['This planner: the teacher\'s own lesson plans','The aims, success criteria, key words, support and extension tasks, and the "classroom assistant" lines come straight from the lesson plan for the day, so the help always matches what the teacher is teaching. Tagged PLAN.','']];
+function vSrc(){return '<div class="ca-card"><h3>Where the ideas come from</h3><p style="font-size:14px;margin:0 0 8px">Tags on each idea: <span class="cs-sr EEF">EEF</span> scaffolding and TA guidance · <span class="cs-sr LIT">LIT</span> NI Literacy Guidelines · <span class="cs-sr PLAN">PLAN</span> the teacher\'s lesson plan · <span class="cs-sr PLAY">PLAY</span> Learning Through Play.</p>'+SRC.map(function(s){return '<div class="ca-tg"><b>'+(s[2]?'<a href="'+s[2]+'" target="_blank" rel="noopener" style="color:#0b5a36;text-decoration:underline">'+esc(s[0])+'</a>':esc(s[0]))+'</b><div style="font-size:14px;margin-top:2px">'+esc(s[1])+'</div></div>'}).join('')+'<p style="font-size:13px;color:#51604f;margin:8px 0 0">The statements are general prompts, not diagnoses. The class teacher decides which ideas suit which children, and any pupil with a plan (PLP) is supported through the One-to-one section. Safeguarding concerns are never recorded in the planner.</p></div>'}
+var BASE='';function view(){var V={today:vToday,cards:vCards,sources:vSrc}[UI.tab]||vToday;return '<style>'+BASE+CSS+'</style><div id="caRoot">'+sw()+'<div class="noprint" style="display:flex;justify-content:flex-end;margin-bottom:6px"><span class="ca-chip ca-lock">👥 Class support · P'+D.year+' · '+DAYS[D.day]+'</span></div>'+tabs()+V()+'</div>'}
+window.CAC={role:function(r){D.role=r;save();render()},tab:function(t){UI.tab=t;render()},year:function(y){D.year=y;save();render()},day:function(d){D.day=d;save();render()},
+ tick:function(id,v){var k=sk(),a=(D.sel[k]||[]).filter(function(x){return x!=id});if(v)a.push(id);D.sel[k]=a;save();render()},
+ all:function(s){var k=sk(),L=lessons();D.sel[k]=s==''?[]:L.filter(function(l){return s=='*'||l.subj==s}).map(function(l){return l.id}).concat(s=='*'?[]:(D.sel[k]||[]).filter(function(id){return !L.some(function(l){return l.id==id&&l.subj==s})}));save();render()},
+ need:function(k){var i=D.needs.indexOf(k);if(i>=0)D.needs.splice(i,1);else D.needs.push(k);save();render()},clearN:function(){D.needs=[];save();render()},note:function(id,v){D.notes[id]=v;save()}};
+var _p=render;render=function(){var y=window.scrollY;_p();if(S.mode!='ca')return;var M=document.getElementById('main');if(!M)return;
+ if(D.role=='class'){var st=M.querySelector('style');BASE=st?st.textContent:BASE;M.innerHTML=view();try{var h=document.querySelector('#hero h1');if(h){h.innerHTML='Classroom <em>assistant</em>';var s2=h.parentElement&&h.parentElement.querySelector('small');if(s2)s2.textContent='Class support · Primary '+D.year}}catch(e){}}
+ else{var r=document.getElementById('caRoot');if(r)r.insertAdjacentHTML('afterbegin','<style>'+CSS+'</style>'+sw())}
+ try{window.scrollTo(0,y)}catch(e){}};
+})();
+</script>
 </body></html>
