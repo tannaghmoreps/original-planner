@@ -3730,6 +3730,25 @@ function rs(o,f){if(typeof o=='string')return f(o);if(Array.isArray(o))return o.
   })}});
 })();
 })();
+/*FINAL_CHECK*/(function(){
+/* 8 Dec 2026 final check of P4 and P7 Numeracy and Literacy: lessons in a week sit in a sensible order, punctuation fixes, key words for review and assessment lessons. */
+const IN=l=>(l.year==4||l.year==7)&&(l.subj=='num'||l.subj=='lit');
+const nat=id=>id.replace(/\d+/g,d=>d.padStart(4,'0'));
+const RK={};
+const wk={};LES.filter(l=>IN(l)&&!l.assessmentWeek).forEach(l=>{const k=l.year+'|'+l.subj+'|'+l.w0;(wk[k]=wk[k]||[]).push(l)});
+for(const k in wk){const g=wk[k].sort((a,b)=>nat(a.id)<nat(b.id)?-1:1);
+ if(g[0].subj=='lit'){g.forEach(l=>{const m=/-(\d)$/.exec(l.id);RK[l.id]=m?+m[1]:5});continue}
+ const sk=l=>{const t=l.topic.split(':')[0].trim();return /Calculation|Multiplication|Addition|Subtraction/i.test(t)&&/times table|multiplication|multiply|\bdivi(de|sion)/i.test(l.topic)?'Multiplication and division':t};
+ const ord=[];g.filter(l=>!/-4$/.test(l.id)).concat(g.filter(l=>/-4$/.test(l.id))).forEach(l=>{const s=sk(l);if(ord.indexOf(s)<0)ord.push(s)});
+ g.forEach(l=>{RK[l.id]=ord.indexOf(sk(l))*10+(/-4$/.test(l.id)?5:0)})}
+const _b0=_base;_base=function(g){if(!g.length||!IN(g[0]))return _b0(g);return g.filter(l=>!l.assessmentWeek).sort((a,b)=>a.w0-b.w0||(RK[a.id]||0)-(RK[b.id]||0)||(nat(a.id)<nat(b.id)?-1:1))};
+const fx=v=>typeof v=='string'?v.replace(/(?<!d\.p)\.,(?= )/g,','):Array.isArray(v)?v.map(fx):v&&typeof v=='object'?(Object.keys(v).forEach(k=>v[k]=fx(v[k])),v):v;
+LES.filter(IN).forEach(l=>{['objectives','criteria','fw','setup','plan','support','extension','lookFor','troubleshooting','script','taskSteps','topic'].forEach(k=>{if(l[k]!=null)l[k]=fx(l[k])});if(l.nl){l.nl.p=fx(l.nl.p);l.nl.s=fx(l.nl.s);l.nl.h=fx(l.nl.h)}
+ try{if(ORIG[l.id]&&/\.,/.test(ORIG[l.id]))ORIG[l.id]=JSON.stringify(fx(JSON.parse(ORIG[l.id])))}catch(e){}});
+LES.filter(l=>IN(l)&&!(l.vocab&&l.vocab.length)).forEach(l=>{const cs={1:[0,8,15],2:[15,20,26],3:[26,32,38]}[l.term],lo=l.week<=cs[1]?cs[0]:cs[1],hi=l.week<=cs[1]?cs[1]:cs[2];
+ const v=[];LES.filter(x=>x.year==l.year&&x.subj==l.subj&&x.week>lo&&x.week<=hi&&x.vocab&&x.vocab.length).forEach(x=>x.vocab.slice(0,3).forEach(w=>{if(v.indexOf(w)<0)v.push(w)}));if(v.length)l.vocab=v.slice(0,10)});
+try{applyOrder()}catch(e){console.error('final check',e)}
+})();
 /*SPAG_FIX*/(function(){
 const FIX=[[/\bI can know\b/g,'I know'],[/\bPupils can know\b/g,'Pupils know'],[/add two numbers\. practically, answers/g,'add two numbers practically, with answers'],[/cheap, or expensive\? Etc/g,'cheap or expensive, etc.'],[/ What colour is it\? has lots/g,' “What colour is it?” has lots'],[/How long since\? using/g,'How long since, using'],[/is it even\? is it a multiple of 3\?/g,'is it even, and is it a multiple of 3?']];
 const fx=s=>typeof s=='string'?FIX.reduce((a,r)=>a.replace(r[0],r[1]),s):s;
