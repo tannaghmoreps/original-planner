@@ -1534,7 +1534,7 @@ return zip([['[Content_Types].xml',TE.encode(H+'<Types xmlns="http://schemas.ope
 async function dlWord(id){const L=id?[LES.find(x=>x.id==id)]:list();if(!L.length)return toast('No lessons to export');
 let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
 
-const logo=Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0));
+const logo=Uint8Array.from(atob((document.querySelector('header img')||document.querySelector('#rail img')||document.querySelector('img')).src.split(',')[1]),c=>c.charCodeAt(0));
 const nm=id?L[0].id+'_lesson_plan':`${SUBJ[S.subj].name}_P${S.year}_${S.term=='0'?'all_terms':'Term'+S.term}_lesson_plans`;
 try{const bl=docxBlob(L,logo);if(dl)await dl.save({filename:nm+'.docx',data:bl});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm+'.docx';document.body.appendChild(a);a.click();a.remove()}toast('Word file ready')}catch(e){toast('Download cancelled')}}
 
@@ -1757,7 +1757,7 @@ modal(`<h2 class="text-xl font-bold">Assessment Hub - P${S.year}</h2><div class=
 ${asHubLink(w)}<div class="p-3 rounded-lg bg-amber-50 text-sm"><b>${esc(l.topic)}</b><br>${esc(l.objectives)}<ol class="list-decimal ml-5">${l.taskSteps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
 <div class="noprint mt-3 grid gap-2 sm:grid-cols-3"><input id="an" placeholder="Pupil initials or ID (no full names)"><select id="am"><option>Working Towards</option><option>Secure / Expected</option><option>Exceeding</option></select><button class="btn" onclick="addA(${w})">Log outcome</button><textarea id="ao" class="sm:col-span-3" placeholder="Observation notes"></textarea></div>
 <table class="w-full text-sm mt-3"><tr class="text-left border-b"><th>Wk</th><th>Pupil</th><th>Level</th><th>Notes</th><th class="noprint"></th></tr>${rows.map(({a,i})=>`<tr class="border-b"><td>${a.week}</td><td>${esc(a.name)}</td><td>${esc(a.level)}</td><td>${esc(a.obs)}</td><td class="noprint"><button onclick="S.assess.splice(${i},1);sv('p_ict_assessments',S.assess);openAssess(${w})">🗑</button></td></tr>`).join('')}</table>`)}
-function addA(w){const n=$('an').value.trim();if(!n)return toast('Enter a pupil name');S.assess.push({subj:S.subj,year:S.year,week:w,name:n,level:$('am').value,obs:$('ao').value});sv('p_ict_assessments',S.assess);toast('Outcome saved');openAssess(w)}
+function addA(w){const n=$('an').value.trim();if(!n)return toast('Enter pupil initials or an ID number (no names)');S.assess.push({subj:S.subj,year:S.year,week:w,name:n,level:$('am').value,obs:$('ao').value});sv('p_ict_assessments',S.assess);toast('Outcome saved');openAssess(w)}
 function openReport(){modal(`<h2 class="text-xl font-bold mb-2">End-of-Year Report Comment - P${S.year}</h2><div class="noprint grid gap-2 sm:grid-cols-3"><input id="rn" placeholder="Pupil name"><select id="rp"><option value="she">she/her</option><option value="he">he/him</option><option value="they">they/them</option></select><select id="rl"><option>Working Towards</option><option selected>Secure / Expected</option><option>Exceeding</option></select></div><input id="rst" class="w-full mt-2" placeholder="A strength (e.g. creating animations in Scratch)"><input id="rnx" class="w-full mt-2" placeholder="A next step (e.g. checking work for errors)"><button class="btn mt-2 noprint" onclick="genR()">Generate (different every time)</button>
 <textarea id="rt" class="w-full h-36 mt-2" oninput="cnt()"></textarea><div id="rc" class="text-xs text-gray-500"></div><button class="btn mt-2 noprint" onclick="navigator.clipboard.writeText($('rt').value).then(()=>toast('Copied'),()=>toast('Copy failed'))">📋 Copy</button>`)}
 function cnt(){const t=$('rt').value.trim();$('rc').textContent=`${t.length} characters · ${t?t.split(/\s+/).length:0} words`}
@@ -2025,7 +2025,7 @@ function asWordBody(a){ASX.used=[];
  t+=B('Suggested levels (adjust to your own school standards)')+wt([2400,2000,5700],[[[wp('Level',{b:1})],[wp('Score',{b:1})],[wp('What it tells you',{b:1})]],...a.bands.map(b=>[[wp(b[0])],[wp(b[1])],[wp(b[2])]])])+wp('Example assessment for discussion and adaptation. Check the questions against what your class has covered before use.',{sb:120,c:'777777'});
  return paper+t}
 async function dlAS(id){const a=asGet(id);if(!a)return;let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
- const logo=Uint8Array.from(atob(document.querySelector('header img').src.split(',')[1]),c=>c.charCodeAt(0));const arr=[];arr.asBody=asWordBody(a);arr.imgs=ASX.used.map(k=>Uint8Array.from(atob(ASIMG[k].b),c=>c.charCodeAt(0)));
+ const logo=Uint8Array.from(atob((document.querySelector('header img')||document.querySelector('#rail img')||document.querySelector('img')).src.split(',')[1]),c=>c.charCodeAt(0));const arr=[];arr.asBody=asWordBody(a);arr.imgs=ASX.used.map(k=>Uint8Array.from(atob(ASIMG[k].b),c=>c.charCodeAt(0)));
  try{const bl=docxBlob(arr,logo),nm='Tannaghmore_'+a.id;if(dl)await dl.save({filename:nm+'.docx',data:bl});else{const x=document.createElement('a');x.href=URL.createObjectURL(bl);x.download=nm+'.docx';document.body.appendChild(x);x.click();x.remove()}toast('Word file ready')}catch(e){toast('Download cancelled')}}
 (function(){try{const st=document.createElement('style');st.textContent='.as-q{margin:10px 0;page-break-inside:avoid}.as-p{margin:6px 0 6px 22px}.as-m{float:right;font-weight:600;color:#555}.as-u{display:inline-block;min-width:120px;border-bottom:1px solid #444;height:1em}.as-ans{margin:6px 0 4px 22px}.as-box{border:1px solid #888;border-radius:4px;min-height:80px;margin:6px 0 4px 22px;padding:2px 6px;font-size:12px;color:#777}.as-lines{margin:6px 0 4px 22px}.as-lines div{border-bottom:1px solid #999;height:26px}.as-opts{margin:4px 0 4px 22px}.as-opts span{margin-right:24px}.as-opts.as-long span{display:block;margin:2px 0}.as-h{margin-top:16px;padding-bottom:3px;border-bottom:2px solid #046a38;font-weight:700;color:#046a38}.as-call{background:#eaf1f8;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}.as-pass{border:1px solid #888;border-radius:8px;padding:10px 14px;margin:8px 0;background:#fffdf5}.as-img{margin:6px 0 6px 22px}.as-img img{border:1px solid #e3e3e3;border-radius:8px}.as-head{margin-bottom:6px;border-left:8px solid #046a38;padding-left:10px}.as-h{background:#046a38;color:#fff!important;padding:4px 10px;border-radius:6px;border-bottom:0!important}.as-name{margin-top:8px}.as-teach{background:#b4570a;color:#fff;font-weight:700;padding:6px 10px;border-radius:6px}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
 const _render_as=render;render=function(){if(S.mode=='assess'){try{drawNav2()}catch(e){}return renderAssess()}if(S.mode=='adata'){try{drawNav2()}catch(e){}return renderAData()}return _render_as()};
@@ -3816,13 +3816,13 @@ const B=Object.fromEntries(LES.map(l=>[l.id,l]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const setL=(t,lab,val)=>{const re=new RegExp('^'+lab.replace(/[()]/g,'\\$&')+'[^:\\n]*:.*$','m');return re.test(t)?t.replace(re,lab+': '+val):t};
 for(const id in OV){const l=B[id],d=OV[id];if(!l||!l.nl||!l.nl.p||l.nl.p.length<4)continue;
- l.objectives='We are learning to '+d.o.join('; ')+'.';
- l.criteria=d.o.map(c=>'I can '+c+'.').concat(['I can explain how I worked it out.']);
+ const dot=x=>/\.$/.test(x)?x:x+'.';l.objectives=dot('We are learning to '+d.o.join('; '));
+ l.criteria=d.o.map(c=>dot('I can '+c)).concat(['I can explain how I worked it out.']);
  l.vocab=d.v.slice();
  l.setup='Before pupils arrive (5 mins): put out '+d.res+'. Display the learning intention and I Can statements.';
  l.script='Say: "Today we are learning to '+d.o[0]+'. First I will show you, then we will try one together, then it is your turn."';
  l.support=d.su;l.extension=d.ex;l.troubleshooting=d.w;
- l.lookFor='Pupils can '+d.o[0]+'. Check three jotters against the task answers; note anyone who needs reteaching.';
+ l.lookFor=dot('Pupils can '+d.o[0])+' Check three jotters against the task answers; note anyone who needs reteaching.';
  const n=l.nl,P=n.p;
  let t0=P[0].t;
  t0=t0.replace(/^Retrieve: .*?( Link it to the last lesson)/m,'Retrieve: '+d.r+'$1');
@@ -3835,7 +3835,7 @@ for(const id in OV){const l=B[id],d=OV[id];if(!l||!l.nl||!l.nl.p||l.nl.p.length<
  P[2].p=setL(P[2].p,'Look for',cap(d.o[0])+': check the task answers in three jotters; note anyone who needs reteaching.');
  let t3=P[3].t;t3=setL(t3,'Share',d.sh+' Take two answers and ask a third pupil to build on them.');
  t3=setL(t3,'Spot the mistake',d.sm+' Ask pupils what went wrong and how to fix it before you confirm the correct answer.');P[3].t=t3;
- if(n.s&&n.s[0])n.s[0]='Pupils can '+d.o.join('; ')+'. They can also explain how they know.';
+ if(n.s&&n.s[0])n.s[0]=dot('Pupils can '+d.o.join('; '))+' They can also explain how they know.';
  if(n.ss&&n.ss[0])n.ss[0]=n.s[0];
  l.plan=P.map(s=>({m:s.m,t:s.t,p:s.p}));l.taskSteps=l.plan.map(s=>s.p);
  try{if(typeof nlRelink=='function')nlRelink(l,n.prev||'',n.next||'')}catch(e){}
@@ -4016,6 +4016,15 @@ window.RC={open:id=>{modal(body(id))},ai:(a,id)=>{O.ai=a;sv2();modal(body(id))},
 window.openGemini=id=>RC.open(id);
 })();
 
+/*PRELAUNCH_FIX*/(function(){
+/* 9 Dec 2026 pre-launch check: punctuation ("d.p.." to "d.p."), and the curriculum map scrolls inside its card on tablets and phones instead of widening the page. */
+const fx=s=>typeof s=='string'?s.replace(/d\.p\.\./g,'d.p.'):s;
+LES.forEach(l=>{if(!(l.year==4||l.year==7))return;['objectives','lookFor','script','support','extension','troubleshooting'].forEach(k=>l[k]=fx(l[k]));if(Array.isArray(l.criteria))l.criteria=l.criteria.map(fx);
+ if(l.nl){if(l.nl.p)l.nl.p.forEach(s=>{s.t=fx(s.t);s.p=fx(s.p)});['s','ss'].forEach(k=>{if(Array.isArray(l.nl[k]))l.nl[k]=l.nl[k].map(fx)})}
+ if(l.plan)l.plan.forEach(s=>{s.t=fx(s.t);s.p=fx(s.p)})});
+try{const st=document.createElement('style');st.textContent='.tg2>*{min-width:0}.gl .path{overflow-x:auto;max-width:100%}';document.head.appendChild(st)}catch(e){}
+})();
+
 /*SPAG_FIX*/(function(){
 const FIX=[[/\bI can know\b/g,'I know'],[/\bPupils can know\b/g,'Pupils know'],[/add two numbers\. practically, answers/g,'add two numbers practically, with answers'],[/cheap, or expensive\? Etc/g,'cheap or expensive, etc.'],[/ What colour is it\? has lots/g,' “What colour is it?” has lots'],[/How long since\? using/g,'How long since, using'],[/is it even\? is it a multiple of 3\?/g,'is it even, and is it a multiple of 3?']];
 const fx=s=>typeof s=='string'?FIX.reduce((a,r)=>a.replace(r[0],r[1]),s):s;
@@ -4054,7 +4063,7 @@ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 const status=t=>{const b=G('cls');if(b)b.textContent=H?`☁ ${CN} · ${t}`:'☁ Connect'};
 const gmsg=t=>{const m=G('gmsg');if(m)m.textContent=t};
 const diff=(a,b,empty)=>{const o={};for(const k in a)if(a[k]!==b[k])o[k]=a[k];for(const k in b)if(!(k in a))o[k]=empty;return o};
-function gateUI(){const g=JSON.parse(localStorage.getItem('tn_gate')||'{}');G('gate').innerHTML=`<div style="max-width:420px;margin:30px auto;background:#fff;border-radius:14px;padding:20px;border-top:6px solid #ffde00;font-family:system-ui,sans-serif;color:#1a2b22"><div style="text-align:center"><img src="${document.querySelector('header img').src}" style="height:80px;width:80px;border-radius:50%"></div><h2 style="text-align:center;margin:8px 0;color:#02381e">Tannaghmore PS Curriculum Planner</h2><p style="font-size:14px">Enter the staff passcode and your class so your work is saved online and shared with colleagues.</p><input id="gpass" type="password" placeholder="Staff passcode" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box"><input id="gclass" placeholder="Class name e.g. P4 Mrs Smith" value="${(g.cn||'').replace(/"/g,'')}" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box"><select id="gyear" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px">${[1,2,3,4,5,6,7].map(y=>`<option value="${y}" ${(g.yr||4)==y?'selected':''}>P${y}</option>`).join('')}</select><button onclick="joinSpace(false)" style="width:100%;margin-top:6px;padding:10px;border:0;border-radius:8px;background:#046a38;color:#fff;font-weight:700">Join</button><button onclick="joinSpace(true)" style="width:100%;margin-top:6px;padding:8px;border:1px solid #046a38;border-radius:8px;background:#fff;color:#046a38">Create staff space (first time, coordinator only)</button><p id="gmsg" style="color:#b91c1c;font-size:13px;min-height:18px"></p><button onclick="goOffline()" style="background:none;border:0;color:#555;text-decoration:underline;font-size:12px">Continue without saving online</button><p style="font-size:11px;color:#555">Please do not type pupil names into notes or assessments. Use initials or an ID.</p></div>`}
+function gateUI(){const g=JSON.parse(localStorage.getItem('tn_gate')||'{}');G('gate').innerHTML=`<div style="max-width:420px;margin:30px auto;background:#fff;border-radius:14px;padding:20px;border-top:6px solid #ffde00;font-family:system-ui,sans-serif;color:#1a2b22"><div style="text-align:center"><img src="${(document.querySelector('header img')||document.querySelector('#rail img')||document.querySelector('img')).src}" style="height:80px;width:80px;border-radius:50%"></div><h2 style="text-align:center;margin:8px 0;color:#02381e">Tannaghmore PS Curriculum Planner</h2><p style="font-size:14px">Enter the staff passcode and your class so your work is saved online and shared with colleagues.</p><input id="gpass" type="password" placeholder="Staff passcode" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box"><input id="gclass" placeholder="Class name e.g. P4 Mrs Smith" value="${(g.cn||'').replace(/"/g,'')}" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box"><select id="gyear" style="width:100%;margin:4px 0;padding:8px;border:1px solid #bbb;border-radius:8px">${[1,2,3,4,5,6,7].map(y=>`<option value="${y}" ${(g.yr||4)==y?'selected':''}>P${y}</option>`).join('')}</select><button onclick="joinSpace(false)" style="width:100%;margin-top:6px;padding:10px;border:0;border-radius:8px;background:#046a38;color:#fff;font-weight:700">Join</button><button onclick="joinSpace(true)" style="width:100%;margin-top:6px;padding:8px;border:1px solid #046a38;border-radius:8px;background:#fff;color:#046a38">Create staff space (first time, coordinator only)</button><p id="gmsg" style="color:#b91c1c;font-size:13px;min-height:18px"></p><button onclick="goOffline()" style="background:none;border:0;color:#555;text-decoration:underline;font-size:12px">Continue without saving online</button><p style="font-size:11px;color:#555">Please do not type pupil names into notes or assessments. Use initials or an ID.</p></div>`}
 window.openGate=()=>{gateUI();G('gate').style.display='block'};
 window.goOffline=()=>{unsubs.forEach(u=>u());unsubs=[];H=null;status('');G('gate').style.display='none'};
 function start(h,cn,yr){unsubs.forEach(u=>u());unsubs=[];H=h;CN=cn;CY=yr;CID=slug(cn);localStorage.setItem('tn_gate',JSON.stringify({h,cn,yr}));S.year=yr;status('connecting');
