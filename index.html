@@ -3423,10 +3423,10 @@ function regroup(){try{
   cards.forEach((c,i)=>{const idm=(c.getAttribute('onclick')||'').match(/openLesson\('([^']+)'\)/);const l=idm&&LES.find(x=>x.id==idm[1]);const key=l?lesKey(l):'Other';
    if(!(key in ix)){ix[key]=G.length;G.push({k:key,c:[],w:[],t:[],now:false,sc:null})}const g=G[ix[key]];g.c.push(c);const [t,w]=info[i]||[0,0];g.w.push(w);g.t.push(t);if(w==WEEK)g.now=true;if(!g.sc){const x=strandColour(c);g.sc=x}cs(c)});
   G.sort((a,b)=>(a.k=='Assessments and review')-(b.k=='Assessments and review'));
-  const anyNow=G.some(g=>g.now);
+  const anyNow=G.some(g=>g.now);const GPAL=[['#046a38','#14935a','#f1f8f3','#cde3d3'],['#0b6a82','#1b93ad','#eff8fb','#c6e2ea'],['#a35708','#d18a12','#fdf7ea','#efdcb0'],['#9b2f3f','#c2495a','#fdf0f2','#efc9cf'],['#3b5bb5','#5b7fd6','#f0f4fc','#cdd8f2']],uni=G.length>1&&new Set(G.map(g=>g.sc&&g.sc[0])).size==1;
   G.forEach((g,gi)=>{const k=S.subj+S.year+'T'+gi,open=searching?true:(k in OPEN?OPEN[k]:(anyNow?g.now:gi==0)),n=g.c.length,w1=Math.min(...g.w),w2=Math.max(...g.w);
    jump+=`<button class="btn" onclick="lesJump('T${gi}')">${esc(g.k.length>26?g.k.slice(0,25)+'…':g.k)} · ${n}</button>`;
-   const sec=document.createElement('section');sec.className='les-term'+(open?'':' cl');sec.id='ltT'+gi;sec.style.cssText=`--t1:${g.sc[0]};--t2:${g.sc[0]};--tt:${g.sc[1]};--tb:${g.sc[0]}44`;
+   const sec=document.createElement('section');sec.className='les-term'+(open?'':' cl');sec.id='ltT'+gi;if(uni){const P=GPAL[gi%GPAL.length];g.c.forEach(c=>{c.style.setProperty('--cs',P[0]);c.style.setProperty('--cb',P[2])})}sec.style.cssText=uni?`--t1:${GPAL[gi%GPAL.length][0]};--t2:${GPAL[gi%GPAL.length][1]};--tt:${GPAL[gi%GPAL.length][2]};--tb:${GPAL[gi%GPAL.length][3]}`:`--t1:${g.sc[0]};--t2:${g.sc[0]};--tt:${g.sc[1]};--tb:${g.sc[0]}44`;
    sec.innerHTML=`<div class="les-th" onclick="lesToggle('T${gi}')"><b>${esc(g.k)}</b><span>${n} lesson${n!=1?'s':''} · ${w1==w2?'Week '+w1:'Weeks '+w1+' to '+w2}${g.now?' · <em style="font-style:normal;background:#ffde00;color:#02381e;border-radius:8px;padding:1px 7px">This week</em>':''}</span><i>▾</i></div><div class="les-body"></div>`;
    const body=sec.querySelector('.les-body');const gg=document.createElement('div');gg.className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3';gg.style.marginTop='10px';
    const split=n>9&&new Set(g.t).size>1;let lt=-1;g.c.forEach((c,i)=>{if(split&&g.t[i]!=lt){lt=g.t[i];const h=document.createElement('div');h.className='les-wh';h.style.cssText='grid-column:1/-1;margin:6px 0 0';h.textContent='Term '+lt;gg.appendChild(h)}gg.appendChild(c)});
@@ -3802,6 +3802,13 @@ LES.filter(l=>l.prog).forEach(l=>{ap(l);
  if(l.progBack&&!(S.edits[l.id]&&S.edits[l.id].plan)){const b=LES.find(x=>x.id==l.progBack),add=' Progression check: ask what pupils remember from week '+b.week+' ('+sh(b.topic.split(':')[0])+') and show how today goes further.';
   [l.plan&&l.plan[0],l.nl&&l.nl.p&&l.nl.p[0]].forEach(st=>{if(st&&st.t&&st.t.indexOf('Progression check')<0)st.t=st.t.replace(/^(Retrieve:[^\n]*)/,'$1'+add)})}});
 })();
+/*WAU_CAL*/
+(function(){
+/* 9 Dec 2026: Term 1 ends at week 15 (Christmas holidays). P7 An Gorta Mor starts in Term 2: lessons 1 to 4 sit in weeks 16 and 17 (two lessons each week). Weeks 14 and 15 are left free for Christmas events. */
+const B=Object.fromEntries(LES.map(l=>[l.id,l]));
+[['WAU-P7-GM-1',16,13],['WAU-P7-GM-2',16,14],['WAU-P7-GM-3',17,0],['WAU-P7-GM-4',17,1]].forEach(([id,w,o])=>{const l=B[id];if(!l)return;l.week=w;l.w0=w;l.term=2;l.ord=o;if(l.wa&&typeof l.wa=='object'&&!Array.isArray(l.wa)){if('w' in l.wa)l.wa.w=w;if('t' in l.wa)l.wa.t=2}});
+})();
+
 /*SPAG_FIX*/(function(){
 const FIX=[[/\bI can know\b/g,'I know'],[/\bPupils can know\b/g,'Pupils know'],[/add two numbers\. practically, answers/g,'add two numbers practically, with answers'],[/cheap, or expensive\? Etc/g,'cheap or expensive, etc.'],[/ What colour is it\? has lots/g,' “What colour is it?” has lots'],[/How long since\? using/g,'How long since, using'],[/is it even\? is it a multiple of 3\?/g,'is it even, and is it a multiple of 3?']];
 const fx=s=>typeof s=='string'?FIX.reduce((a,r)=>a.replace(r[0],r[1]),s):s;
