@@ -1747,7 +1747,7 @@ ${sec('What to look for',esc(l.lookFor))}
 ${sec('Saving / recording work',esc(l.saving))}${l.alt?sec('Alternative activity (saved from AI chat)',esc(l.alt)):''}
 ${sec('Vocabulary',l.vocab.map(v=>`<span class="chip border-gray-300">${esc(v)}</span>`).join(' '))}${sec('Troubleshooting',esc(l.troubleshooting))}${resHtml(id)}${isefPanel(l)}
 <div class="noprint mt-3"><label class="font-semibold text-sm">Class notes (no pupil names)</label><textarea class="w-full h-24" oninput="S.notes['${id}']=this.value;sv('p_ict_notes',S.notes)">${esc(S.notes[id]||'')}</textarea>
-${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="openGemini('${id}')">✨ Alternatives with Gemini</button></div>
+${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="RC.open('${id}')">🎨 Resource creator</button></div>
 <div class="hidden print:block mt-3 text-sm"><b>Notes:</b> ${esc(S.notes[id]||'')}</div>`)}
 function openBatch(){modal(`<h2 class="text-xl font-bold mb-2">Batch Operations - P${S.year}</h2><div class="flex flex-wrap gap-2">${[1,2,3].map(t=>`<button class="btn" onclick="batch(${t})">Mark Term ${t} taught</button>`).join('')}<button class="btn r" onclick="batch(0)">Clear P${S.year} progress</button></div>`)}
 function batch(t){LES.filter(l=>l.year==S.year&&l.subj==S.subj&&(t==0||l.term==t)).forEach(l=>{if(t)S.taught[l.id]=true;else delete S.taught[l.id]});sv('p_ict_taught',S.taught);toast(t?`Term ${t} marked taught`:'Progress cleared')}
@@ -2833,7 +2833,7 @@ openLesson=function(id){const l=LES.find(x=>x.id==id);if(!l||!l.ni||!l.plan||l.p
  <div class="text-xs font-semibold mt-3" style="color:#6b7a66;text-transform:uppercase">What to look for</div><div class="text-sm">${li(parse(l.lookFor))}</div></div></div>
  ${sec('Saving',esc(l.saving))}${l.alt?sec('Alternative activity (saved from AI chat)',esc(l.alt)):''}${resHtml(id)}${isefPanel(l)}
  <div class="noprint mt-3"><label class="font-semibold text-sm">Class notes (no pupil names)</label><textarea class="w-full h-24" oninput="S.notes['${id}']=this.value;sv('p_ict_notes',S.notes)">${esc(S.notes[id]||'')}</textarea>
- ${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="openGemini('${id}')">✨ Alternatives with Gemini</button></div>
+ ${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="RC.open('${id}')">🎨 Resource creator</button></div>
  <div class="hidden print:block mt-3 text-sm"><b>Notes:</b> ${esc(S.notes[id]||'')}</div>`;
  modal(body)};
 })();
@@ -2924,7 +2924,7 @@ openLesson=function(id){const l=LES.find(x=>x.id==id);if(!l||!l.wa||!l.plan||l.p
  <div class="text-xs font-semibold mt-3" style="color:#6b7a66;text-transform:uppercase">Next lesson link</div><div class="text-sm">${wauNext(l)}</div></div></div>
  ${l.alt?sec('Alternative activity (saved from AI chat)',esc(l.alt)):''}${resHtml(id)}${isefPanel(l)}
  <div class="noprint mt-3"><label class="font-semibold text-sm">Class notes (no pupil names)</label><textarea class="w-full h-24" oninput="S.notes['${id}']=this.value;sv('p_ict_notes',S.notes)">${esc(S.notes[id]||'')}</textarea>
- ${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="openGemini('${id}')">✨ Alternatives with Gemini</button></div>
+ ${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="RC.open('${id}')">🎨 Resource creator</button></div>
  <div class="hidden print:block mt-3 text-sm"><b>Notes:</b> ${esc(S.notes[id]||'')}</div>`;
  modal(body)};
 })();
@@ -3475,7 +3475,7 @@ ${sec('Lesson plan: four phases (50–60 mins)',`<table class="w-full text-sm bo
 ${sec('Saving / recording work',esc(l.saving))}${l.alt?sec('Alternative activity (saved from AI chat)',esc(l.alt)):''}
 ${sec('Vocabulary',l.vocab.map(v=>`<span class="chip border-gray-300">${esc(v)}</span>`).join(' '))}${resHtml(id)}${isefPanel(l)}
 <div class="noprint mt-3"><label class="font-semibold text-sm">Class notes (no pupil names)</label><textarea class="w-full h-24" oninput="S.notes['${id}']=this.value;sv('p_ict_notes',S.notes)">${esc(S.notes[id]||'')}</textarea>
-${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="openGemini('${id}')">✨ Alternatives with Gemini</button></div>
+${pushBtn(id)}<button class="btn mt-2" onclick="togTaught('${id}',this)">${S.taught[id]?'✔ Taught (click to undo)':'Mark as taught'}</button> <button class="btn" onclick="dlWord('${id}')">⬇ Download Word</button> <button class="btn" onclick="openEdit('${id}')">✏ Edit lesson</button> <button class="btn" onclick="RC.open('${id}')">🎨 Resource creator</button></div>
 <div class="hidden print:block mt-3 text-sm"><b>Notes:</b> ${esc(S.notes[id]||'')}</div>`)};
 })();
 /*P7_T2_NUM*/(function(){
@@ -3892,6 +3892,128 @@ LES.forEach(l=>{if(!(l.year==4||l.year==7)||l.subj!='lit'||l.assessmentWeek||!l.
  try{const r={};['objectives','setup','script','support','extension','saving','troubleshooting','lookFor'].forEach(k=>r[k]=l[k]);r.plan=l.plan.map(s=>({m:s.m,t:s.t,p:s.p}));r.alt='';ORIG[l.id]=JSON.stringify(r)}catch(e){}
 });
 function S_ed(l){try{return !!(S.edits&&S.edits[l.id]&&S.edits[l.id].plan)}catch(e){return false}}
+})();
+
+/*RES_CREATOR*/(function(){
+/* 9 Dec 2026: "Alternatives with Gemini" replaced by Resource creator: builds a lesson-specific prompt for Gemini Canvas or Microsoft Copilot to make slides, worksheets and more, with a step-by-step guide and personalisation. */
+const K='p_rc_opts';let O={ai:'gemini',mk:{slides:1,ws:1,diff:1,key:1,vocab:0,exit:0},theme:'',ctx:'',adj:{},len:''};
+try{O=Object.assign(O,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const sv2=()=>{try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}};
+const AGE={1:'4 to 5',2:'5 to 6',3:'6 to 7',4:'7 to 8',5:'8 to 9',6:'9 to 10',7:'10 to 11'};
+const MK=[['slides','Slide presentation for the lesson'],['ws','Pupil worksheet'],['diff','Differentiated versions (support, core, extension)'],['key','Answer key or marking guide for the teacher'],['vocab','Key word mat or vocabulary cards'],['exit','Exit ticket']];
+const ADJ=[['dys','Dyslexia-friendly (sans-serif font, cream background, short lines)'],['eal','Extra visuals and simple sentences for EAL pupils'],['big','Larger print and fewer questions per page'],['chal','Extra challenge for more able pupils'],['hands','Practical or hands-on activity ideas']];
+const clean=s=>String(s||'').replace(/\{\{[A-Z]+\}\}/g,'').replace(/\s+\n/g,'\n').trim();
+function subjRules(l){const s=l.subj,y=l.year;
+ if(s=='num')return `MATHS QUALITY RULES
+- Follow concrete, pictorial, abstract: show the idea with objects or pictures before numbers. Describe exactly which picture or diagram goes where.
+- Include at least two fully worked examples that model the method step by step in the same way as the lesson plan.
+- Questions must test exactly the objective above and nothing else. Use a mix of fluency, reasoning ("How do you know?", "Spot the mistake", "Always, sometimes or never?") and a short problem in a real-life Northern Ireland context.
+- Use UK units, £ and p, metric measures, and the 24-hour clock where relevant. Use the number ranges suited to P${y}.
+- Work out every answer yourself and check it twice before putting it in the answer key. No answer may be wrong.`;
+ if(s=='lit')return `LITERACY QUALITY RULES
+- Teach the features of the text type in the lesson explicitly, with a short model text you write yourself that shows every success criterion.
+- Do not copy passages from published or copyrighted books (including the class novel). Where the lesson uses a book, leave a clearly marked box: "[Teacher: paste or read your chosen extract here]" and base the questions on the events and themes only.
+- Include a success criteria checklist pupils can tick, a word bank of the key words, and sentence starters.
+- For reading tasks, include retrieval, inference and vocabulary questions with model answers. For writing tasks, include a planning frame and a short "WAGOLL" (what a good one looks like).
+- Use British English spelling and punctuation throughout.`;
+ if(s=='wau')return `WORLD AROUND US QUALITY RULES
+- Build the lesson round the enquiry question. Include an engaging hook, accurate facts suitable for P${y}, and a source, map, picture or data task.
+- Facts must be accurate; if you are unsure of a fact, leave it out. Describe each image needed so the teacher can find a suitable one.
+- Include key vocabulary with child-friendly definitions and a claim, evidence and reasoning task for the end.`;
+ if(s=='pe')return `PE QUALITY RULES
+- Give clear, numbered activity cards with set-up (space, equipment), how to play, safety points and how to make it easier or harder (STEP: space, task, equipment, people).
+- Include teaching points to look for and a short cool-down and reflection.`;
+ if(s=='ict')return `ICT QUALITY RULES
+- Give step-by-step instructions with a description of the screenshot that should go beside each step, using the software named in the lesson.
+- Include an e-safety reminder where relevant, a "stuck? try this" box and a challenge for pupils who finish.`;
+ return ''}
+function lessonBlock(l){const fw=(l.fw||[]).filter(Boolean);
+ const plan=(l.plan||[]).map((s,i)=>`Phase ${i+1} (${s.m} minutes)\nTeacher and pupils: ${clean(s.t)}\nAdults and assessment: ${clean(s.p)}`).join('\n\n');
+ return `LESSON DETAILS
+Class: Primary ${l.year} (pupils aged ${AGE[l.year]||'7 to 11'}), ${l.year<=2?'Foundation Stage':l.year<=4?'Key Stage 1':'Key Stage 2'}, Northern Ireland Curriculum (CCEA)
+Subject: ${SUBJ[l.subj]?SUBJ[l.subj].name:l.subj}${l.software?' - '+l.software:''}
+Lesson title: ${l.topic}
+Week ${l.week}, Term ${l.term}
+Learning intention (WALT): ${clean(l.objectives)}
+Success criteria (I can):
+${(l.criteria||[]).map(c=>'- '+clean(c)).join('\n')}
+${fw.length?'Curriculum statements:\n'+fw.map(c=>'- '+clean(c)).join('\n')+'\n':''}Key words: ${(l.vocab||[]).join(', ')}
+${l.novel&&l.novel.t?'Class novel this term: '+l.novel.t+'\n':''}Resources the teacher has: ${clean(l.setup).replace(/^Before pupils arrive \(5 mins\): ?/,'')}
+Common misconception to address: ${clean(l.troubleshooting)}
+Support task: ${clean(l.support)}
+Extension task: ${clean(l.extension)}
+
+THE LESSON PLAN (the resources must match this exactly)
+${plan}`}
+function buildPrompt(l){const mk=MK.filter(m=>O.mk[m[0]]),y=l.year,adj=ADJ.filter(a=>O.adj[a[0]]);
+ const want=[];
+ if(O.mk.slides)want.push(`A SLIDE PRESENTATION (10 to 14 slides) that the teacher can present to the class:
+  1. Title slide with the lesson title and the learning intention.
+  2. Retrieval starter slide matching Phase 1 of the plan, with answers on the next slide.
+  3. Success criteria slide (the I can statements).
+  4. Key words slide with child-friendly definitions and a picture idea for each.
+  5. Two to four teaching slides that model the main idea exactly as in the "I do" part of the plan, step by step.
+  6. A "We do" slide with a question for mini-whiteboards, then the answer.
+  7. The paired activity from Phase 2.
+  8. Clear task instructions for Phase 3${O.mk.diff?' for each group (support, core, extension)':''}.
+  9. A "spot the mistake" slide using the misconception above.
+  10. Plenary and exit ticket slide matching Phase 4.
+  Put teacher speaker notes under every slide saying what to say and ask. One idea per slide, large text (at least 28 point), little text, a clean consistent design, and a description of the picture or diagram for each slide.`);
+ if(O.mk.ws)want.push(`A PUPIL WORKSHEET for the Phase 3 task (A4, printable): name and date line, the learning intention at the top, a short reminder or worked example box, clear numbered instructions, questions or writing frame that match the task in the plan, a challenge question, and the I can statements at the bottom with a traffic-light self-assessment.`);
+ if(O.mk.diff)want.push(`DIFFERENTIATED VERSIONS of the worksheet, clearly labelled but with neutral names (for example Circles, Triangles, Stars):
+  - Support: based on the support task above, with scaffolds such as worked examples, sentence starters, word banks, pictures or number lines, and fewer, more accessible questions.
+  - Core: the main task, as in the plan.
+  - Extension: based on the extension task above, with deeper reasoning or open-ended challenge, not just more of the same.
+  All three versions must practise the same learning intention.`);
+ if(O.mk.key)want.push(`AN ANSWER KEY or marking guide for the teacher, with every answer worked out and checked, and what a secure answer looks like for open questions.`);
+ if(O.mk.vocab)want.push(`A KEY WORD MAT (one A4 page) with each key word, a child-friendly definition, an example sentence and a picture idea.`);
+ if(O.mk.exit)want.push(`AN EXIT TICKET (quarter of an A4 page, four per page) with two or three quick questions that check the learning intention.`);
+ if(!want.length)want.push('A pupil worksheet for the main task.');
+ const tool=O.ai=='gemini'?'Use Canvas to build each resource as a separate, well-designed document so I can edit it and export it to Google Slides and Google Docs.':'Create the slides as a PowerPoint presentation and the worksheets as Word documents I can download and edit. If you cannot create files, give me the full content laid out slide by slide and page by page so I can paste it in.';
+ return `You are an expert primary teacher and resource designer in Northern Ireland. Create high-quality, classroom-ready teaching resources for the lesson below. The resources must match this lesson's learning intention, success criteria and plan exactly. Do not add content from other topics.
+
+${lessonBlock(l)}
+
+WHAT TO CREATE
+${want.map((w,i)=>(i+1)+'. '+w).join('\n\n')}
+
+${subjRules(l)}
+
+GENERAL QUALITY RULES
+- Pitch the reading level, vocabulary and number of questions for Primary ${y} pupils aged ${AGE[y]}${y<=2?': mostly pictures, very few words, large clear print and practical, play-based tasks':''}.
+- Use British English, UK spelling and Northern Ireland contexts (place names, money, seasons, school life).
+- Make every resource look professional: clear headings, consistent fonts and colours, plenty of white space, and no clutter.
+- Do not include any real pupil names or personal information.
+${O.theme?'- Use this theme or interest to make it engaging: '+O.theme+'.\n':''}${O.ctx?'- About my class: '+O.ctx+'.\n':''}${O.len?'- The lesson lasts '+O.len+' minutes.\n':''}${adj.length?'- Adapt the resources for: '+adj.map(a=>a[1]).join('; ')+'.\n':''}
+${tool}
+
+When you have finished, check that every answer is correct and that each resource matches the learning intention. Then list three ways you could change or improve the resources, and ask me if I would like any changes.`}
+function guide(){return O.ai=='gemini'?`<li>Tick what you want to make and add anything about your class below. The prompt updates as you go.</li><li>Click <b>Copy prompt</b>.</li><li>Click <b>Open Gemini</b> and sign in with your school Google account.</li><li>Under the message box, click <b>Tools</b> (or the <b>Canvas</b> button) and choose <b>Canvas</b>.</li><li>Paste the prompt (Ctrl+V) and press Enter. Gemini builds the resources in the Canvas panel on the right.</li><li>Check the content and ask for changes in the chat, for example "Make the support sheet shorter" or "Add pictures of coins".</li><li>Use <b>Share and export</b> at the top of the Canvas to send it to Google Docs or Google Slides, then print or present from there.</li><li>Paste the link to your finished resource at the bottom of this window to keep it with the lesson.</li>`
+ :`<li>Tick what you want to make and add anything about your class below. The prompt updates as you go.</li><li>Click <b>Copy prompt</b>.</li><li>Click <b>Open Copilot</b> and sign in with your school Microsoft account.</li><li>Paste the prompt (Ctrl+V) and press Enter.</li><li>If Copilot offers a Word or PowerPoint file, open and download it. If it gives the content as text, open PowerPoint or Word, use the <b>Copilot</b> button there, and ask it to create the presentation or document from this content.</li><li>Check the content and ask for changes in the chat, for example "Make the extension harder".</li><li>Save the files in your OneDrive or Teams folder.</li><li>Paste the link to your finished resource at the bottom of this window to keep it with the lesson.</li>`}
+function body(id){const l=LES.find(x=>x.id==id);if(!l)return '';
+ const chk=(g,k,lab)=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:3px 0;font-size:14px;cursor:pointer"><input type="checkbox" ${((g=='mk'?O.mk:O.adj)[k])?'checked':''} onchange="RC.t('${g}','${k}',this.checked,'${id}')" style="width:18px;height:18px;margin-top:2px"> <span>${lab}</span></label>`;
+ const ais=[['gemini','Google Gemini (Canvas)'],['copilot','Microsoft Copilot']];
+ return `<h2 class="text-lg font-bold">🎨 Resource creator</h2><p class="text-sm" style="margin:2px 0 10px">${esc(l.topic)} · P${l.year} · ${esc(SUBJ[l.subj]?SUBJ[l.subj].name:'')}</p>
+<div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${ais.map(a=>`<button class="btn ${O.ai==a[0]?'g':''}" onclick="RC.ai('${a[0]}','${id}')">${a[1]}</button>`).join('')}</div>
+<div style="background:#fff8d6;border:1px solid #ecd978;border-radius:12px;padding:10px 14px;margin-bottom:12px"><b>Step by step</b><ol class="list-decimal ml-5 text-sm" style="margin-top:4px">${guide()}</ol></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px" class="noprint">
+<div style="border:1px solid #dfe6df;border-radius:12px;padding:10px 12px"><b>1. What do you want to make?</b>${MK.map(m=>chk('mk',m[0],m[1])).join('')}</div>
+<div style="border:1px solid #dfe6df;border-radius:12px;padding:10px 12px"><b>2. Personalise (optional)</b>${ADJ.map(a=>chk('adj',a[0],a[1])).join('')}
+<label class="text-sm" style="display:block;margin-top:6px">Theme or class interest<input class="w-full" style="border:1px solid #cfd9cf;border-radius:8px;padding:6px" value="${esc(O.theme)}" placeholder="e.g. football, Christmas, the Titanic" oninput="RC.v('theme',this.value)"></label>
+<label class="text-sm" style="display:block;margin-top:6px">About your class (no names)<input class="w-full" style="border:1px solid #cfd9cf;border-radius:8px;padding:6px" value="${esc(O.ctx)}" placeholder="e.g. 26 pupils, many need support with reading" oninput="RC.v('ctx',this.value)"></label>
+<label class="text-sm" style="display:block;margin-top:6px">Lesson length in minutes<input class="w-full" style="border:1px solid #cfd9cf;border-radius:8px;padding:6px" value="${esc(O.len)}" placeholder="e.g. 60" oninput="RC.v('len',this.value)"></label></div></div>
+<div class="text-sm font-semibold" style="margin-top:12px">3. Your prompt (made for this lesson)</div>
+<textarea id="rcp" readonly class="w-full text-xs" style="height:220px;border:1px solid #cfd9cf;border-radius:8px;padding:8px">${esc(buildPrompt(l))}</textarea>
+<div class="flex gap-2 my-2 noprint" style="flex-wrap:wrap"><button class="btn" onclick="RC.copy()">📋 Copy prompt</button>${O.ai=='gemini'?`<button class="btn g" onclick="window.open('https://gemini.google.com/app','_blank')">↗ Open Gemini</button>`:`<button class="btn g" onclick="window.open('https://copilot.microsoft.com/','_blank')">↗ Open Copilot</button>`}<button class="btn" onclick="openLesson('${id}')">Back to lesson</button></div>
+<div class="noprint" style="border-top:1px solid #e3e9e3;margin-top:10px;padding-top:10px"><div class="text-sm font-semibold">4. Keep your finished resource with this lesson</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><input id="rcT" placeholder="Name, e.g. Slides" style="border:1px solid #cfd9cf;border-radius:8px;padding:6px;flex:1;min-width:140px"><input id="rcU" placeholder="Paste the Google or OneDrive link" style="border:1px solid #cfd9cf;border-radius:8px;padding:6px;flex:2;min-width:200px"><button class="btn" onclick="RC.save('${id}')">Add link</button></div>
+${(S.res&&S.res[id]||[]).length?'<div class="text-sm" style="margin-top:6px">Saved: '+S.res[id].map(r=>`<a href="${esc(r.u)}" target="_blank" rel="noopener" style="color:#046a38;text-decoration:underline">${esc(r.t)}</a>`).join(' · ')+'</div>':''}</div>
+<p class="text-xs text-gray-600 mt-2">Only the lesson content goes in the prompt, never pupil names. AI can make mistakes: check every resource, especially facts and answers, before using it with the class.</p>`}
+window.RC={open:id=>{modal(body(id))},ai:(a,id)=>{O.ai=a;sv2();modal(body(id))},t:(g,k,v,id)=>{(g=='mk'?O.mk:O.adj)[k]=v?1:0;sv2();const l=LES.find(x=>x.id==id);$('rcp').value=buildPrompt(l)},
+ v:(k,val)=>{O[k]=val;sv2();const t=$('rcp');if(t){const id=(document.querySelector('[onclick^="RC.save"]')||{}).getAttribute?document.querySelector('[onclick^="RC.save"]').getAttribute('onclick').match(/'(.*)'/)[1]:null;if(id)t.value=buildPrompt(LES.find(x=>x.id==id))}},
+ copy:()=>{const t=$('rcp');const ok=()=>toast('Prompt copied - now open the AI and paste it');try{navigator.clipboard.writeText(t.value).then(ok,()=>{t.select();document.execCommand('copy');ok()})}catch(e){t.select();try{document.execCommand('copy');ok()}catch(x){toast('Select the text and press Ctrl+C')}}},
+ save:id=>{const t=$('rcT').value.trim(),u=$('rcU').value.trim();if(!u)return toast('Paste a link first');(S.res[id]=S.res[id]||[]).push({t:t||'Resource',u:/^https?:/.test(u)?u:'https://'+u});sv('p_ict_res',S.res);toast('Link saved to this lesson');modal(body(id))},prompt:id=>buildPrompt(LES.find(x=>x.id==id))};
+window.openGemini=id=>RC.open(id);
 })();
 
 /*SPAG_FIX*/(function(){
