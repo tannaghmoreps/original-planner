@@ -4344,6 +4344,85 @@ const c=document.createElement('style');c.textContent='.wt{background:#fbfdfb;bo
 window.WAU_MATRIX=MX;
 })();
 
+/*FINAL_CHECK2*/(function(){
+/* 14 Dec 2026 final P4/P7 check: class novel named by week, no A Christmas Carol work after Christmas, story word banks that match each story unit, spot-the-mistake starters that show the mistake, resources used in a plan added to its setup list, and a short-week notice. */
+const B={};LES.forEach(l=>{if(l.year==4||l.year==7)B[l.id]=l});
+const og=id=>{try{return JSON.parse(ORIG[id])}catch(e){return null}};
+const TXT=['objectives','setup','script','support','extension','troubleshooting','lookFor','saving'];
+function each(l,fn){
+ TXT.forEach(k=>{if(typeof l[k]=='string')l[k]=fn(l[k])});
+ if(Array.isArray(l.criteria))l.criteria=l.criteria.map(fn);
+ if(l.plan)l.plan.forEach(s=>{s.t=fn(s.t);s.p=fn(s.p)});
+ if(l.nl){if(l.nl.p)l.nl.p.forEach(s=>{s.t=fn(s.t);s.p=fn(s.p)});['h','s','hh','ss'].forEach(k=>{if(Array.isArray(l.nl[k]))l.nl[k]=l.nl[k].map(fn)});if(l.nl.f)for(const k in l.nl.f)if(typeof l.nl.f[k]=='string')l.nl.f[k]=fn(l.nl.f[k])}
+ ['prog','progBack'].forEach(k=>{if(typeof l[k]=='string')l[k]=fn(l[k])});
+ const o=og(l.id);if(o){TXT.forEach(k=>{if(typeof o[k]=='string')o[k]=fn(o[k])});if(o.plan)o.plan.forEach(s=>{s.t=fn(s.t);s.p=fn(s.p)});ORIG[l.id]=JSON.stringify(o)}
+ if(l.plan)l.taskSteps=l.plan.map(s=>s.p)}
+const sub=(s,pairs)=>typeof s!='string'?s:pairs.reduce((a,[f,t])=>f instanceof RegExp?a.replace(f,t):a.split(f).join(t),s);
+const rep=(id,pairs)=>{const l=B[id];if(l)each(l,s=>sub(s,pairs))};
+const set=(id,o)=>{const l=B[id];if(!l)return;Object.assign(l,o);const g=og(id);if(g){for(const k in o)if(k in g)g[k]=o[k];ORIG[id]=JSON.stringify(g)}};
+
+/* 1. Punctuation that earlier fixes missed in the saved copy of each lesson */
+Object.values(B).forEach(l=>each(l,s=>sub(s,[[/d\.p\.\./g,'d.p.'],[/How long since\? using/g,'How long since, using']])));
+
+/* 2. P7 class novel by week (read-on and novel options) */
+const NOV=[[1,11,'Spirit of the Titanic'],[12,14,'A Christmas Carol'],[15,26,'Under the Hawthorn Tree'],[27,32,'Street Child'],[33,38,'Treasure Island']];
+const NRE=new RegExp('(read on in |Novel option \\()('+NOV.map(n=>n[2]).join('|')+')','g');
+Object.values(B).forEach(l=>{if(l.year!=7||l.subj!='lit')return;const n=NOV.find(([a,b])=>l.week>=a&&l.week<=b);if(n)each(l,s=>typeof s=='string'?s.replace(NRE,(m,a)=>a+n[2]):s)});
+
+/* 3. A Christmas Carol work ends before Christmas. Week 14: plan and write a short ghost story, finished before the holidays. Week 16: a new historical story linked to Under the Hawthorn Tree and the An Gorta Mór topic. */
+rep('LIT-P7-W14-2',[
+ ['study the ghost story genre in depth and plan an extended ghost story','study the ghost story genre, then plan and write a short ghost story'],
+ ['Pupils study A Christmas Carol as a ghost story and plan their own extended ghost story, which they publish in week 16.','Pupils study A Christmas Carol as a ghost story, then plan and write their own short ghost story. Pupils finish and publish it before the Christmas holidays.'],
+ ['Plan a three-chapter ghost story with a tension graph.','Plan a three-part ghost story with a tension graph, then write the opening paragraph: short sentences, sensory details and a hint of the supernatural.'],
+ ['Task: Pupils plan a three-chapter ghost story with a tension graph and key vocabulary.','Task: Pupils plan a three-part ghost story with a tension graph, then write the opening and build-up. They finish the ending and publish it before the Christmas holidays.'],
+ ['Extension: Plan a twist ending.','Extension: Add a twist ending.'],['Plan a twist ending.','Add a twist ending.'],
+ ['A three-chapter plan with genre features and a tension graph','A three-part plan with a tension graph and an opening that builds tension']]);
+set('LIT-P7-W14-2',{criteria:['I can list the features of a ghost story.','I can plan a story in three parts and show where the tension builds.','I can write an opening that builds tension.']});
+rep('LIT-P7-W15-2',[
+ ['write and publish an extended ghost story using a digital or traditional format','plan, write and publish a short historical story set in Ireland in the 1840s'],
+ ['Pupils finish and publish the ghost story planned in week 14 (from A Christmas Carol), typing or writing a final version.','Pupils plan, write and publish a short historical story set in Ireland in the 1840s, using the structure of Under the Hawthorn Tree (opening, build-up, problem, resolution) as a model. This links to the start of the An Gorta Mór topic in WAU.'],
+ ['Retrieve: Ask a pupil to read their opening aloud.','Retrieve: Ask, "How does the author of our class novel open the story and build up the problem?"'],
+ ['Model a tense paragraph: short sentences, sensory details, a cliffhanger. Then model layout for publishing.','Model a four-part plan for a story about a family leaving their cottage, then write the opening paragraph with details from the 1840s (the cabin, the potato field, the long walk to the town). Then model layout for publishing.'],
+ ['Watch for: Tension is told, not shown. Use the senses.','Watch for: Modern details slip into the setting (phones, cars). Check them against what we know about the 1840s.'],
+ ['Tension is told, not shown. Use the senses.','Modern details slip into the setting (phones, cars). Check them against what we know about the 1840s.'],
+ ['Task: Pupils complete and publish their ghost story.','Task: Pupils plan, write and publish their historical story.'],
+ ['A published extended ghost story with tension','A published historical story with a clear structure and a believable 1840s setting']]);
+set('LIT-P7-W15-2',{criteria:['I can plan a story with an opening, build-up, problem and resolution.','I can use details from the 1840s to make my setting believable.','I can publish my story.']});
+Object.values(B).forEach(l=>{if(l.year==7&&l.subj=='lit')each(l,s=>sub(s,[['Print and film: A Christmas Carol. Check','Print and film (comparing a novel scene with its film version). Check']]))});
+/* P4: progression checks in Term 2 pointed back to the Christmas story lesson */
+Object.values(B).forEach(l=>{if(l.year==4&&l.subj=='lit'&&l.id!='LIT-P4-Y02')each(l,s=>sub(s,[['week 14 (Christmas stories and comprehension)','week 1 (traditional tales: The Elves and the Shoemaker)'],['builds on week 14 (Term 1): Christmas stories and comprehension','builds on week 1 (Term 1): traditional tales (The Elves and the Shoemaker)']]))});
+
+/* 4. Story word banks that match each story unit (they all used the same spooky word bank) */
+const WB={trad:['traditional tale','once upon a time','character','setting','problem','ending'],myth:['myth','legend','fable','moral','hero','giant'],adv:['adventure','mystery','clue','danger','suspense','quest'],aud:['audience','picture book','illustration','repeat','page','reader'],
+ tit:['narrator','viewpoint','chapter','setting','tension','flashback'],ghost:['ghost','spirit','eerie','gloomy','tension','moral'],hist:['historical','structure','chapter','cabin','journey','resolution'],street:['theme','courage','Victorian','workhouse','hope','paragraph'],isle:['pirate','treasure','voyage','villain','chapter','map']};
+const bank=l=>l.year==4?(l.week<=13?WB.trad:l.week<=26?WB.myth:l.week<=33?WB.adv:WB.aud):(l.week<=11?WB.tit:l.week<=14?WB.ghost:l.week<=26?WB.hist:l.week<=32?WB.street:WB.isle);
+const lst=a=>a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+Object.values(B).forEach(l=>{if(l.subj!='lit'||!Array.isArray(l.vocab)||!l.vocab.includes('gloomy'))return;const w=bank(l);
+ const old=['gloomy','creaked','suddenly','trembled','whispered','glanced'];let i=0;l.vocab=l.vocab.map(v=>old.includes(v)?w[i++]:v);
+ each(l,s=>sub(s,[['gloomy, creaked, suddenly, trembled and whispered',lst(w.slice(0,5))],['word bank (gloomy, creaked, suddenly, trembled)','word bank ('+w.slice(0,4).join(', ')+')'],['spelling and gloomy','spelling and '+w[0]]]))});
+
+/* 5. Spot-the-mistake starters now show the sentence with the mistake in it, and the answer */
+const mk=x=>/^[A-Z][a-z]/.test(x)?x[0].toLowerCase()+x.slice(1):x.replace(/[.!?]$/,'');
+Object.values(B).forEach(l=>{if(l.subj=='lit')each(l,s=>typeof s!='string'?s:s.replace(/Retrieve \(spot the mistake\): Show "([^"]*)" with one error and ask pupils to fix it on whiteboards\./g,(m,x)=>{const e=mk(x);return e==x?m:'Retrieve (spot the mistake): Write "'+e+'" on the board. Pupils find the one mistake and write the sentence correctly on whiteboards (answer: "'+x+'").'}))});
+
+/* 6. Resources used in the plan are listed in the setup */
+const RS=[[/\bmini-whiteboards\b/i,'mini-whiteboards'],[/\bword strips\b/i,'word strips'],[/\bdictionar(y|ies)\b/i,'dictionaries'],[/\bthesaur(us|uses|i)\b/i,'thesauruses'],[/\bplace value counters\b/i,'place value counters'],[/\b(?<!value )counters\b/i,'counters'],[/\bdice\b/i,'dice'],[/(?<!o')\bclocks?\b(?! face)/i,'clocks'],[/\bcoins\b/i,'coins'],[/\btape measures?\b/i,'tape measures'],[/\bcalculators?\b/i,'calculators'],[/\bprotractors?\b/i,'protractors'],[/\brulers?\b/i,'rulers'],[/\bsquared paper\b/i,'squared paper'],[/\bbead strings?\b/i,'bead strings'],[/\bweighing scales\b/i,'weighing scales'],[/\bthermometers?\b/i,'thermometers'],[/\b(base 10|Dienes)\b/i,'base 10 equipment']];
+Object.values(B).forEach(l=>{if(!(l.subj=='num'||l.subj=='lit')||!l.plan||typeof l.setup!='string')return;
+ const body=l.plan.map(s=>s.t+' '+s.p).join(' '),have=l.setup+' '+(l.support||'')+' '+(l.extension||'');
+ const add=RS.filter(([r])=>r.test(body)&&!r.test(have)).map(r=>r[1]);if(!add.length)return;
+ const line=' Also have ready: '+(add.length>1?lst(add):add[0])+'.';const ins=s=>/Also have ready:/.test(s)?s:(/ Display the learning intention/.test(s)?s.replace(/ Display the learning intention/,line+' Display the learning intention'):s.replace(/\s*$/,'')+line);
+ l.setup=ins(l.setup);const g=og(l.id);if(g&&typeof g.setup=='string'){g.setup=ins(g.setup);ORIG[l.id]=JSON.stringify(g)}});
+
+/* 7. Short weeks: a notice above the plan and the week view */
+const shortNote=w=>{const c=CAL_WEEKS[w-1];if(!c||c.days>=4)return '';const why=[];for(let i=0;i<5;i++){const d=_dt(c.mon);d.setDate(d.getDate()+i);const r=calClosed(_ds2(d));if(r&&!why.includes(r))why.push(r)}
+ return `<div class="shortwk">📅 <b>Short week: ${c.days} school day${c.days>1?'s':''}</b>${why.length?' ('+esc(why.join('; '))+')':''}. Choose the lessons to teach first; anything not reached can be taught next week.</div>`};
+window.shortNote=shortNote;
+const _rS=render;render=function(){_rS.apply(this,arguments);try{const m=$('main');if(!m)return;
+ if(S.mode=='week'){const w=S.vw||WEEK;if(!m.querySelector('.shortwk')){const h=shortNote(w);if(h){const d=document.createElement('div');d.innerHTML=h;m.insertBefore(d.firstChild,m.firstChild)}}}
+ if(S.mode=='plan'){[].forEach.call(m.querySelectorAll('.les-wh'),e=>{if(e.dataset.sw)return;const r=/^Week (\d+)\b/.exec((e.textContent||'').trim());if(!r)return;const c=CAL_WEEKS[+r[1]-1];if(!c||c.days>=4)return;e.dataset.sw=1;const s=document.createElement('span');s.className='swb';s.textContent=c.days+' school day'+(c.days>1?'s':'');s.title='Short week: '+c.days+' school day'+(c.days>1?'s':'');e.appendChild(s)})}}catch(e){}};
+try{const st=document.createElement('style');st.textContent='.swb{margin-left:6px;background:#fff1b8;color:#5a4500;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}.shortwk{background:#fff8d6;border:1px solid #f0d36b;border-left:5px solid #ffd23f;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;color:#3d3200}';document.head.appendChild(st)}catch(e){}
+})();
+
 /*SPAG_FIX*/(function(){
 const FIX=[[/\bI can know\b/g,'I know'],[/\bPupils can know\b/g,'Pupils know'],[/add two numbers\. practically, answers/g,'add two numbers practically, with answers'],[/cheap, or expensive\? Etc/g,'cheap or expensive, etc.'],[/ What colour is it\? has lots/g,' “What colour is it?” has lots'],[/How long since\? using/g,'How long since, using'],[/is it even\? is it a multiple of 3\?/g,'is it even, and is it a multiple of 3?']];
 const fx=s=>typeof s=='string'?FIX.reduce((a,r)=>a.replace(r[0],r[1]),s):s;
