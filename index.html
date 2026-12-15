@@ -4575,6 +4575,57 @@ for(const g in G){const q=G[g].sort((a,b)=>a.week-b.week||(a.ord||0)-(b.ord||0))
   const g2=og(l.id);if(g2&&g2.plan&&g2.plan[0]){g2.plan[0].t=strip(g2.plan[0].t);ORIG[l.id]=JSON.stringify(g2)}})}
 })();
 
+/*NUM_ORDER*/(function(){
+/* 15 Dec 2026: P4 and P7 Numeracy weeks moved to match the teachers' planning forms as closely as possible, keeping every topic in its framework term (weeks 1-15, 16-26, 27-38). */
+const B=Object.fromEntries(LES.map(l=>[l.id,l]));
+const MV={
+ /* P4 Term 1: quarter hours with vertical subtraction in week 10, 2 times table week with inverse and number bonds */
+ 'NUM-P4-Y04':10,'NUM-P4-Y05':10,'NUM-P4-Y06':10,'NUM-P4-W7-4':10,'NUM-P4-W9-1':12,'NUM-P4-W15-3':12,
+ /* P4 Term 2 in the form's order */
+ 'NUM-P4-W13-1':16,'NUM-P4-W23-2':16,'NUM-P4-W3-4':16,'NUM-P4-W25-3':16,
+ 'NUM-P4-W22-3':17,'NUM-P4-W25-4':17,'NUM-P4-W26-4':17,'NUM-P4-W23-4':17,
+ 'NUM-P4-W4-4':18,'NUM-P4-W19-1':18,'NUM-P4-W19-2':18,'NUM-P4-W19-3':18,
+ 'NUM-P4-W14-1':19,'NUM-P4-W14-2':19,'NUM-P4-W14-3':19,'NUM-P4-W14-4':19,
+ 'NUM-P4-W26-1':21,'NUM-P4-W26-2':21,'NUM-P4-W26-3':21,
+ 'NUM-P4-W23-1':22,'NUM-P4-W21-2':22,'NUM-P4-W21-3':22,'NUM-P4-W17-4':22,
+ 'NUM-P4-W23-3':23,'NUM-P4-W22-1':23,'NUM-P4-W20-4':23,'NUM-P4-W22-4':23,
+ 'NUM-P4-W17-1':24,'NUM-P4-W17-2':24,'NUM-P4-W17-3':24,'NUM-P4-W25-2':24,'NUM-P4-W20-1':24,
+ 'NUM-P4-W25-1':25,'NUM-P4-W19-4':25,'NUM-P4-W21-1':25,'NUM-P4-W21-4':25,
+ /* P4 Term 3: money to £10 in week 31 */
+ 'NUM-P4-W37-2':31,'NUM-P4-W37-3':30,
+ /* P7 Term 1: powers of 10 in week 2 */
+ 'NUM-P7-W25-4':2,
+ /* P7 Term 2 in the form's order (spreadsheets and line graphs first, as close as the term allows to the Titanic data project) */
+ 'NUM-P7-W26-2':16,'NUM-P7-W26-3':16,'NUM-P7-W11-4':16,'NUM-P7-W20-4':16,
+ 'NUM-P7-W15-1':17,'NUM-P7-W27-4':17,'NUM-P7-W17-4':17,
+ 'NUM-P7-W43-1':18,'NUM-P7-W43-2':18,'NUM-P7-W43-3':18,
+ 'NUM-P7-W37-2':19,'NUM-P7-W37-4':19,'NUM-P7-W15-2':19,'NUM-P7-W15-3':19,
+ 'NUM-P7-W14-3':21,'NUM-P7-W27-2':21,'NUM-P7-W27-1':21,'NUM-P7-W11-1':21,
+ 'NUM-P7-W44-1':22,'NUM-P7-W44-2':22,'NUM-P7-W44-3':22,'NUM-P7-W37-1':22,
+ 'NUM-P7-W17-1':23,'NUM-P7-W17-2':23,'NUM-P7-W17-3':23,'NUM-P7-W20-1':23,
+ 'NUM-P7-W27-3':24,'NUM-P7-W41-4':24,'NUM-P7-W38-3':24,'NUM-P7-W35-4':24,
+ 'NUM-P7-W45-1':25,'NUM-P7-W45-2':25,'NUM-P7-W45-3':25,'NUM-P7-W45-4':25,
+ /* P7 Term 3: rotational symmetry in week 31, HCF and LCM with number patterns */
+ 'NUM-P7-W37-3':31,'NUM-P7-W28-4':29};
+for(const id in MV){const l=B[id];if(!l)continue;const w=MV[id];if((w<=15?1:w<=26?2:3)!=l.term)continue;l.week=w;l.w0=w}
+/* progression lines rebuilt for the new weeks */
+const NF=[['time',/\btime\b|clock|duration|calendar|\bam\b|minutes|quarter hour|timetable/i],['money',/money|£|coin|pence|pounds|change from/i],['weight',/weigh|kilogram|\bmass\b/i],['capacity',/capacity|litre|volume/i],['area',/\barea\b/i],['perimeter',/perimeter/i],['length',/length|metre|centimetre|\bkm\b|distance/i],['angle',/\bangle/i],['position',/position|direction|coordinat|grid|translation|reflection|rotation/i],['probability',/probabil|chance/i],['averages',/mean|median|mode\b|range/i],['data',/data|graph|chart|\btally|venn|carroll|spreadsheet/i],['ratio',/ratio|proportion/i],['percent',/percent/i],['fractions',/fraction|decimal|tenth|hundredth/i],['algebra',/algebra|function|formula|letters to/i],['patterns',/pattern|sequence|square number|prime|factor|multiple of|cube/i],['negative',/negative/i],['placevalue',/place value|round|order a set|roman|number sense|count forwards|count back/i],['times',/times table|multipl|divi/i],['addsub',/\badd|subtract|addition|subtraction/i],['shape',/\b[23] ?d\b|shape|symmetr|quadrilateral|triangle|polygon|\bnets?\b|cuboid/i]];
+const IN=l=>(l.year==4||l.year==7)&&l.subj=='num'&&!l.assessmentWeek&&!/^(Assessment|Review|Consolidate)/.test(l.topic);
+const key=l=>{const t=String(l.topic),a=t.split(':'),body=a.slice(1).join(':')||t;if(/^Handling data/.test(t))return 'data';for(const [k,r] of NF)if(r.test(body))return k;return a[0]};
+const sh=t=>{t=String(t);return t.length>70?t.slice(0,68).replace(/\s+\S*$/,'')+'…':t};
+const og=id=>{try{return JSON.parse(ORIG[id])}catch(e){return null}};
+const strip=s=>String(s).replace(/ Progression check: ask what pupils remember from week \d+ \([^)]*\) and show how today goes further\./g,'');
+const G={};LES.filter(IN).forEach(l=>{const k=key(l);if(k)(G[l.year+'|'+k]=G[l.year+'|'+k]||[]).push(l)});
+for(const g in G){const q=G[g].sort((a,b)=>a.week-b.week||(a.id<b.id?-1:1));
+ q.forEach(l=>{const back=q.filter(x=>x.term<l.term).pop(),fwd=q.find(x=>x.term>l.term);
+  let s='';if(back)s+='Progression: builds on week '+back.week+' (Term '+back.term+'): '+sh(back.topic)+'. Check what pupils remember, then take it further.';
+  if(fwd)s+=(s?' ':'Progression: ')+'Pupils come back to this in week '+fwd.week+' (Term '+fwd.term+'), so note what each pupil can do now.';
+  l.prog=s;l.progBack=back?back.id:'';
+  const add=back&&!(S.edits[l.id]&&S.edits[l.id].plan)?' Progression check: ask what pupils remember from week '+back.week+' ('+sh(back.topic.split(':')[0])+') and show how today goes further.':'';
+  [l.plan&&l.plan[0],l.nl&&l.nl.p&&l.nl.p[0]].forEach(st=>{if(st&&st.t){st.t=strip(st.t);if(add)st.t=st.t.replace(/^((?:Lesson overview:[^\n]*\n)?Retrieve:[^\n]*)/,'$1'+add)}});
+  const g2=og(l.id);if(g2&&g2.plan&&g2.plan[0]){g2.plan[0].t=strip(g2.plan[0].t);if(add)g2.plan[0].t=g2.plan[0].t.replace(/^((?:Lesson overview:[^\n]*\n)?Retrieve:[^\n]*)/,'$1'+add);ORIG[l.id]=JSON.stringify(g2)}})}
+})();
+
 /*SPAG_FIX*/(function(){
 const FIX=[[/\bI can know\b/g,'I know'],[/\bPupils can know\b/g,'Pupils know'],[/add two numbers\. practically, answers/g,'add two numbers practically, with answers'],[/cheap, or expensive\? Etc/g,'cheap or expensive, etc.'],[/ What colour is it\? has lots/g,' “What colour is it?” has lots'],[/How long since\? using/g,'How long since, using'],[/is it even\? is it a multiple of 3\?/g,'is it even, and is it a multiple of 3?']];
 const fx=s=>typeof s=='string'?FIX.reduce((a,r)=>a.replace(r[0],r[1]),s):s;
