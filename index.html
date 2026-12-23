@@ -4628,6 +4628,9 @@ for(const g in G){const q=G[g].sort((a,b)=>a.week-b.week||(a.id<b.id?-1:1));
 
 /*P4_WAU_ORDER*/(function(){
 /* 23 Dec 2026: P4 World War 2 runs weeks 16-23, starting the first week back. Where We Live 7 and 8 were taught in Term 1 by doubling up (weeks 14 and 15). */
+/* P7 An Gorta Mór: one lesson a week, weeks 16-26. The commemoration lesson (GM-12) is taken out. */
+for(let k=1;k<=11;k++){const l=LES.find(x=>x.id=='WAU-P7-GM-'+k);if(!l)continue;const wk=15+k;l.week=wk;l.w0=wk;l.term=2;l.ord=0;if(l.wa&&typeof l.wa=='object'&&'w' in l.wa)l.wa.w=wk}
+{const i=LES.findIndex(x=>x.id=='WAU-P7-GM-12');if(i>=0)LES.splice(i,1)}
 const w=LES.find(x=>x.id=='WAU-P4-WW-1');if(w&&w.nl&&Array.isArray(w.nl.hh))w.nl.hh.push('First lesson back after Christmas: start with a short recap of maps from Where We Live, as pupils will use a map of Europe.');
 })();
 
